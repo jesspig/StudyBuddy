@@ -35,3 +35,9 @@ export const COMMAND_SURFACE: Readonly<Record<string, readonly string[]>> = Obje
 });
 
 export const DOMAIN_ORDER: readonly string[] = Object.keys(COMMAND_SURFACE);
+
+/** 顶层自描述命令：不属于任何域，直接挂在根上。 */
+export const TOP_LEVEL_COMMANDS: readonly string[] = ['capabilities', 'schema', 'doctor', 'migrate'];
+
+/** 全部可调用的一级名字，供技能文档校验使用。 */
+export const KNOWN_TOP_NAMES: readonly string[] = [...Object.keys(COMMAND_SURFACE), ...TOP_LEVEL_COMMANDS];

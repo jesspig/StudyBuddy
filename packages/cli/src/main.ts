@@ -3,6 +3,7 @@ import process from 'node:process';
 import { runCommand, showUsage, type CommandDef } from 'citty';
 import pkg from '../package.json';
 import { DOMAINS, DOMAIN_NAMES } from './cmd/index.ts';
+import { TOP_LEVEL_COMMANDS } from './lib/surface.ts';
 import { capabilitiesCommand, doctorCommand, schemaCommand } from './cmd/ops.ts';
 import { migrateCommand } from './cmd/migrate.ts';
 import { CliError, EXIT, type ExitCode } from './lib/exit.ts';
@@ -26,7 +27,8 @@ const TOP_LEVEL: Record<string, CommandDef<any>> = {
   migrate: migrateCommand,
 };
 
-const TOP_LEVEL_NAMES = Object.keys(TOP_LEVEL);
+// 与 surface 保持同源，避免 lint 与入口对「顶层命令有哪些」各执一词
+const TOP_LEVEL_NAMES = TOP_LEVEL_COMMANDS;
 
 const OVERVIEW = [
   `learn-note ${VERSION}`,

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildDomain } from '../../lib/domain.ts';
 import { COMMON_ARGS, defineCliCommand, stringArg } from '../../lib/command.ts';
-import { COMMAND_SURFACE } from '../../lib/surface.ts';
+import { COMMAND_SURFACE, TOP_LEVEL_COMMANDS } from '../../lib/surface.ts';
 import { readText } from '../../lib/store.ts';
 
 export const DESCRIPTION = '一致性校验：文档引用与实际命令面是否一致';
@@ -27,8 +27,13 @@ export const HELP: Record<string, string> = {
 missing 的 reason 区分：unknown-domain / unknown-command。`,
 };
 
-/** `learn-note <域> <指令>`；指令可省略（只引用域）。 */
-const COMMAND_REF = /learn-note\s+([a-z][a-z-]*)(?:\s+([a-z][a-z-]*))?/g;
+/**
+ * `learn-note <域> <指令>`；指令可省略（只引用域）。
+ *
+ * 用 `[ \t]+` 而不是 `\s+`：后者会跨行匹配，把 frontmatter 里的
+ * `name: learn-note` 与下一行的 `description:` 连成一条假引用。
+ */
+const COMMAND_REF = /learn-note[ \t]+([a-z][a-z-]*)(?:[ \t]+([a-z][a-z-]*))?/g;
 
 /** 旧式脚本路径引用，属于未迁移的残留。 */
 const LEGACY_PATH = /(?:\.agents\/scripts\/main\.mjs|scripts\/main\.mjs)/g;
@@ -73,9 +78,12 @@ export const skillsCommand = defineCliCommand({
         const command = match[2] ?? null;
         if (domain === '--help' || domain === '--version') continue;
 
-        const known = Object.prototype.hasOwnProperty.call(COMMAND_SURFACE, domain);
-        const commands = known ? (COMMAND_SURFACE[domain] as readonly string[]) : [];
-        const ok = known && (command === null || commands.includes(command));
+        // 顶层命令（capabilities / schema / doctor / migrate）没有子指令，
+        // 写法是 `learn-note capabilities`，这里要单独放行，否则会误报未知域。
+        const isTopLevel = TOP_LEVEL_COMMANDS.includes(domain);
+        const known = isTopLevel || Object.prototype.hasOwnProperty.call(COMMAND_SURFACE, domain);
+        const commands = isTopLevel ? [] : (COMMAND_SURFACE[domain] as readonly string[]);
+        const ok = isTopLevel ? command === null : (known && (command === null || commands.includes(command)));
         const reason = !known ? 'unknown-domain' : ok ? null : 'unknown-command';
 
         references.push({ file: rel, domain, command, ok, ...(reason ? { reason } : {}) });
