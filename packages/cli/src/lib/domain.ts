@@ -1,53 +1,39 @@
 import { defineCommand, type CommandDef } from 'citty';
-import { notImplemented } from './not-implemented.ts';
 
 /**
- * 一个域的声明式定义。
+ * 一个域的装配结果。
  *
- * 域文件只写「我叫什么、我有哪些指令」，装配成 citty 命令的事交给这里。
- * 这样做的好处是 T-03 迁移时只需把占位换成实现，不用重排命令面；
- * 代价是域文件在 T-01 阶段信息量很低——这是骨架期应有的样子。
- */
-export interface DomainSpec {
-  /** 域名，必须与 IF-01 的域列表一致 */
-  name: string;
-  /** 一句话说明，进入 `learn-note --help` */
-  description: string;
-  /** 指令名，顺序即 `learn-note DOMAIN --help` 的展示顺序 */
-  commands: readonly string[];
-}
-
-/**
- * 装配完成的域。
+ * `commands` 同时供入口做未知指令拦截与 `--help` 定位——不从 citty 内部翻
+ * `subCommands`，是因为那个字段的类型是 Resolvable（可能是函数或 Promise），
+ * 入口不该为了一行判断去理解库的内部约定。
  *
- * 刻意把 `commands`（指令名到命令定义的映射）留在域对象上，而不是运行时去翻
- * citty 的 `subCommands`：那个字段的类型是 `Resolvable`，可能是对象、可能是函数、
- * 也可能是 Promise。入口需要「这条指令存不存在」的判断，不该为此去理解库的内部约定。
+ * 指令定义用 `CommandDef<any>`：每条指令的参数表各不相同（ArgsDef 是泛型参数），
+ * 而 Domain 只关心「名字 → 可执行定义」这一层。写成 `CommandDef` 会因函数参数的
+ * 逆变而拒绝所有具体参数表，这不是类型安全问题，只是把泛型放错了层。
  */
 export interface Domain {
   name: string;
   description: string;
   /** 交给 citty 执行的命令定义 */
-  command: CommandDef;
-  /** 指令名到命令定义的映射，用于未知指令拦截与 `--help` 定位 */
-  commands: Record<string, CommandDef>;
+  command: CommandDef<any>;
+  /** 指令名到命令定义的映射 */
+  commands: Record<string, CommandDef<any>>;
 }
 
-/** 把域声明装配成 citty 命令，所有指令先挂占位实现。 */
-export function buildDomain(spec: DomainSpec): Domain {
-  const commands: Record<string, CommandDef> = {};
+export interface DomainInput {
+  name: string;
+  description: string;
+  commands: Record<string, CommandDef<any>>;
+}
 
-  for (const command of spec.commands) {
-    commands[command] = notImplemented(spec.name, command);
-  }
-
+export function buildDomain(input: DomainInput): Domain {
   return {
-    name: spec.name,
-    description: spec.description,
+    name: input.name,
+    description: input.description,
     command: defineCommand({
-      meta: { name: spec.name, description: spec.description },
-      subCommands: commands,
+      meta: { name: input.name, description: input.description },
+      subCommands: input.commands,
     }),
-    commands,
+    commands: input.commands,
   };
 }

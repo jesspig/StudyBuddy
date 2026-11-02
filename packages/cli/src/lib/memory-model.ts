@@ -1,6 +1,9 @@
 import { readJsonl } from './store.ts';
 import { nfc } from './util.ts';
-import { observationsFile, profileFile, profileSliceFile } from './paths.ts';
+import { MEMORY_DIR, OBSERVATIONS_FILE, observationsFile, profileFile, profileSliceFile } from './paths.ts';
+
+/** 渲染文本里引用的 L3 相对路径，由常量拼出，避免和实际布局脱节。 */
+const OBSERVATIONS_REL = `${MEMORY_DIR}/${OBSERVATIONS_FILE}`;
 
 /**
  * 学习者画像的三层记忆（规格来源：`.agents/design/05-memory.md`）。
@@ -258,7 +261,7 @@ export function renderL2(domain: string, entries: readonly DomainPattern[]): str
   const lines = [
     `# 画像分片：${domain}`,
     '',
-    '> 事实来源：`.memory/observations.jsonl`（L3）；本文件可由 `memory rebuild` 重建。',
+    `> 事实来源：\`${OBSERVATIONS_REL}\`（L3）；本文件可由 \`memory rebuild\` 重建。`,
     '',
     '## 行为观察',
     '',
@@ -305,7 +308,7 @@ export function fitL2(domain: string, entries: readonly DomainPattern[], limit =
   const render = (): string => {
     const body = renderL2(domain, kept);
     if (dropped() === 0) return body;
-    return `${body.trimEnd()}\n- （另有 ${dropped()} 条较低频观察，原文见 \`.memory/observations.jsonl\`）\n`;
+    return `${body.trimEnd()}\n- （另有 ${dropped()} 条较低频观察，原文见 \`${OBSERVATIONS_REL}\`）\n`;
   };
   while (kept.length > 0 && countLines(render()) > limit) kept.pop();
   return render();

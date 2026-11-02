@@ -1,29 +1,52 @@
 import { buildDomain } from '../../lib/domain.ts';
+import {
+  USAGE as COMMAND_USAGE,
+  HELP as COMMAND_HELP,
+  newCommand,
+  fixCommand,
+  checkCommand,
+  reindexCommand,
+  linksCommand,
+  scanCommand,
+  lintCommand,
+} from './commands.ts';
+import {
+  USAGE as MAINT_USAGE,
+  HELP as MAINT_HELP,
+  renameCommand,
+  moveCommand,
+  rmCommand,
+} from './maintenance.ts';
+import { USAGE as SYNC_USAGE, HELP as SYNC_HELP, syncCommand } from './sync.ts';
 
-/** 知识库：笔记元数据、索引、链接与一致性。 */
-export const DESCRIPTION = '知识库：索引 / 链接 / 概览 / 校验 / 改名';
+export const DESCRIPTION = '知识库：笔记元数据、索引、链接与一致性';
 
-/** 指令面来自旧实现 `.agents/scripts/cmd/kb/`，T-03 迁入真实实现。 */
-export const COMMANDS = [
-  'new',
-  'fix',
-  'check',
-  'reindex',
-  'links',
-  'scan',
-  'lint',
-  'rename',
-  'move',
-  'rm',
-  'sync',
-] as const;
+export const USAGE: Record<string, string> = {
+  ...COMMAND_USAGE,
+  ...MAINT_USAGE,
+  ...SYNC_USAGE,
+};
 
-/** 用法与详细说明在 T-03 随实现同文件补齐（CONSTITUTION：说明与代码同文件）。 */
-export const USAGE: Record<string, string> = {};
-export const HELP: Record<string, string> = {};
+export const HELP: Record<string, string> = {
+  ...COMMAND_HELP,
+  ...MAINT_HELP,
+  ...SYNC_HELP,
+};
 
 export default buildDomain({
   name: 'kb',
   description: DESCRIPTION,
-  commands: COMMANDS,
+  commands: {
+    new: newCommand,
+    fix: fixCommand,
+    check: checkCommand,
+    reindex: reindexCommand,
+    links: linksCommand,
+    scan: scanCommand,
+    lint: lintCommand,
+    rename: renameCommand,
+    move: moveCommand,
+    rm: rmCommand,
+    sync: syncCommand,
+  },
 });

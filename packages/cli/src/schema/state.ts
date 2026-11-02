@@ -44,6 +44,8 @@ export const moduleSchema = z.object({
 });
 
 export const stateSchema = z.object({
+  /** v1 的版本键；v2 改为 schemaVersion（T-05） */
+  version: z.number().optional(),
   schemaVersion: z.number().optional(),
   topic: z.string(),
   name: z.string(),
