@@ -1,0 +1,130 @@
+#!/usr/bin/env bun
+import process from 'node:process';
+import { runCommand, showUsage } from 'citty';
+import pkg from '../package.json';
+import { DOMAINS, DOMAIN_NAMES } from './cmd/index.ts';
+import { CliError, EXIT, type ExitCode } from './lib/exit.ts';
+
+/**
+ * 版本号的唯一来源是 `package.json`。用 import 而不是运行时读文件，
+ * 是为了让 `bun build --compile` 能把它内联进二进制——T-06 打包后
+ * 安装目录里不存在 package.json，运行时读文件必然失败。
+ */
+const VERSION = pkg.version;
+
+const HELP_FLAGS = ['--help', '-h'];
+
+const OVERVIEW = [
+  `learn-note ${VERSION}`,
+  '',
+  '用法: learn-note DOMAIN COMMAND [位置参数] [--标志] [--workspace 目录] [--json]',
+  '',
+  `可用域: ${DOMAIN_NAMES.join(' | ')}`,
+  '',
+  '查看域内指令: learn-note DOMAIN --help',
+  '查看指令详情: learn-note DOMAIN COMMAND --help',
+  '查看版本:     learn-note --version',
+  '',
+].join('\n');
+
+function out(text: string): void {
+  process.stdout.write(text.endsWith('\n') ? text : `${text}\n`);
+}
+
+function err(text: string): void {
+  process.stderr.write(text.endsWith('\n') ? text : `${text}\n`);
+}
+
+/**
+ * 统一的失败出口。错误一律写 stderr（IF-07），并返回对应退出码，
+ * 由调用方决定是继续还是终止。
+ */
+function fail(code: ExitCode, message: string, hint?: string): ExitCode {
+  err(`learn-note: ${message}`);
+  if (hint) err(hint);
+  return code;
+}
+
+/** 取第一个非标志参数。标志的取值（如 `--workspace x`）可能被误判，故仅用于域内指令定位。 */
+function firstPositional(argv: readonly string[]): string | undefined {
+  return argv.find((arg) => !arg.startsWith('-'));
+}
+
+async function main(argv: string[]): Promise<ExitCode> {
+  const [first, ...rest] = argv;
+
+  if (first === undefined || first === '--help' || first === '-h' || first === 'help') {
+    out(OVERVIEW);
+    return EXIT.OK;
+  }
+
+  if (first === '--version' || first === '-v' || first === 'version') {
+    out(VERSION);
+    return EXIT.OK;
+  }
+
+  if (first.startsWith('-')) {
+    return fail(EXIT.USAGE, `unknown flag: ${first}`, '用法见: learn-note --help');
+  }
+
+  const domain = DOMAINS[first];
+  if (!domain) {
+    return fail(
+      EXIT.USAGE,
+      `unknown domain: ${JSON.stringify(first)}`,
+      `可用域: ${DOMAIN_NAMES.join(' | ')}`,
+    );
+  }
+
+  const commandName = firstPositional(rest);
+
+  // 只给了域、没给指令（或显式要帮助）时展示该域用法，退出码 0。
+  // 这是「用户在探索」而不是「用户输错了」，两者退出码必须不同，
+  // 否则技能无法区分该继续还是该停下。
+  if (commandName === undefined || rest.some((arg) => HELP_FLAGS.includes(arg))) {
+    const subCommand = commandName === undefined ? undefined : domain.commands[commandName];
+    await showUsage(subCommand ?? domain.command, subCommand ? domain.command : undefined);
+    return EXIT.OK;
+  }
+
+  /**
+   * 域内未知指令在这里拦下，不交给 citty 兜底。
+   * citty 的 runCommand 遇到未知子命令会抛 `CLIError`（code 为 E_UNKNOWN_COMMAND），
+   * 但那是个不带分类信息的通用错误，冒泡到入口只会被归到「环境错误」，
+   * 调用方会误以为是运行时问题而白白重试。在入口处判掉，才能给出退出码 1
+   * 和「这个域有哪些指令」的可操作提示（FR-08）。
+   */
+  if (!Object.hasOwn(domain.commands, commandName)) {
+    return fail(
+      EXIT.USAGE,
+      `unknown command: ${JSON.stringify(commandName)}`,
+      `域 ${first} 的可用指令: ${Object.keys(domain.commands).join(', ')}`,
+    );
+  }
+
+  await runCommand(domain.command, { rawArgs: rest });
+  return EXIT.OK;
+}
+
+main(process.argv.slice(2))
+  .then((code) => {
+    process.exitCode = code;
+  })
+  .catch((error: unknown) => {
+    if (error instanceof CliError) {
+      err(`learn-note: ${error.message}`);
+      process.exitCode = error.code;
+      return;
+    }
+    // citty 抛出的 CLIError 不属于本项目的 CliError，但语义上都是输入问题。
+    // 按 name 判断，因为该类型没有从 citty 导出。
+    if (error instanceof Error && error.name === 'CLIError') {
+      err(`learn-note: ${error.message}`);
+      process.exitCode = EXIT.USAGE;
+      return;
+    }
+    // 其余都是非预期异常：不冒泡成未捕获拒绝，也不假装成功。
+    // 归到环境错误，因为这类错误基本意味着运行时或依赖出了问题。
+    err(`learn-note: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = EXIT.ENV;
+  });
