@@ -86,4 +86,5 @@ export default buildDomain({
   name: 'score',
   description: DESCRIPTION,
   commands: { topic: topicCommand, concept: conceptCommand },
+  usage: USAGE,
 });

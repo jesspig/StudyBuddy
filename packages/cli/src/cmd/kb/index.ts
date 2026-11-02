@@ -49,4 +49,5 @@ export default buildDomain({
     rm: rmCommand,
     sync: syncCommand,
   },
+  usage: USAGE,
 });

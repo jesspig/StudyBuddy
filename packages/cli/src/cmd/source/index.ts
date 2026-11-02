@@ -160,4 +160,5 @@ export default buildDomain({
   name: 'source',
   description: DESCRIPTION,
   commands: { add: addCommand, list: listCommand },
+  usage: USAGE,
 });

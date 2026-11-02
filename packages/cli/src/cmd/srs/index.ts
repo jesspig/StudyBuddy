@@ -489,4 +489,5 @@ export default buildDomain({
     rebuild: rebuildCommand,
     audit: auditCommand,
   },
+  usage: USAGE,
 });
