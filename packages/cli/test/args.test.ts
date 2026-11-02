@@ -49,12 +49,24 @@ describe('未知参数', () => {
     const ws = tempWorkspace();
     seed(ws);
 
+    const result = run(ws, ['srs', 'rate', 't', 'k-0001', '--correct', 'yes', '--nope', 'x']);
+
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain('--nope');
+    expect(result.stderr).toContain('本指令支持');
+    expect(result.stderr).toContain('--correct');
+  });
+
+  test('--rubric 的取值错误由维度校验拦下，并列出合法维度', () => {
+    const ws = tempWorkspace();
+    seed(ws);
+
     const result = run(ws, ['srs', 'rate', 't', 'k-0001', '--correct', 'yes', '--rubric', '高']);
 
     expect(result.code).toBe(1);
     expect(result.stderr).toContain('--rubric');
-    expect(result.stderr).toContain('本指令支持');
-    expect(result.stderr).toContain('--correct');
+    expect(result.stderr).toContain('accuracy');
+    expect(result.stderr).toContain('retention');
   });
 
   test('查询里的拼写错误不会被静默忽略', () => {

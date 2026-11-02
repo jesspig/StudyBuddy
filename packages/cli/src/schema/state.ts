@@ -1,15 +1,21 @@
 import { z } from 'zod';
 
 /**
- * 数据契约 v1（与迁移前一致）。
+ * 数据契约 v2（D-02 决策）。
  *
- * 字段一律宽容：历史数据里 `stability` 可能缺失，`prereq` 可能没有。
- * 用 `.default([])` 把「没写」与「空数组」归一，用 `.nullish()` 容纳 null——
- * 迁移任务（T-05）会在 v2 里收紧，这里先不制造两份真相。
+ * 三条字段原则落在类型上：
+ * 1. frontmatter 只放不随学习行为改变的事实；学习状态实时计算，不存快照。
+ * 2. 关系只存一个方向：`concept.module` 与 `card.concept` 为准，
+ *    `module.concepts[]`、`concept.cards[]` 这类反向数组不再存在。
+ * 3. 用于过滤的字段是受控词表；`tags` 只做搜索，不参与过滤。
  *
- * 注意：schema 只负责校验与类型，不做业务推断。缺字段不代表 0，
- * 评分层必须把 null 当作「未测」而不是「零分」。
+ * 与 v1 的差异（迁移由 `migrate` 完成）：
+ *   - 新增 `schemaVersion`（=2），取代 `version`
+ *   - 删除 `modules[].concepts[]`、`concepts[].cards[]`（改为派生）
+ *   - 删除 `card.lastConfidence`（主观信心只留在 reviews 里，不进状态层）
  */
+
+export const CARD_STATUS = ['new', 'learning', 'review', 'relearning', 'retired'] as const;
 
 export const cardSchema = z.object({
   id: z.string(),
@@ -18,35 +24,32 @@ export const cardSchema = z.object({
   a: z.string().optional(),
   source: z.string().nullish(),
   created: z.string().nullish(),
-  status: z.string().optional(),
+  status: z.enum(CARD_STATUS).optional(),
   stability: z.number().nullish(),
   difficulty: z.number().nullish(),
   lastReview: z.string().nullish(),
   due: z.string().nullish(),
   reps: z.number().optional(),
   lapses: z.number().optional(),
-  lastConfidence: z.string().nullish(),
 });
 
+/** 概念不再持有 cards 数组：卡片自己记 concept。 */
 export const conceptSchema = z.object({
   id: z.string(),
   name: z.string(),
   module: z.string(),
   prereq: z.array(z.string()).default([]),
   links: z.array(z.string()).default([]),
-  cards: z.array(z.string()).default([]),
 });
 
+/** 模块不再持有 concepts 数组：概念自己记 module。 */
 export const moduleSchema = z.object({
   id: z.string(),
   name: z.string(),
-  concepts: z.array(z.string()).default([]),
 });
 
 export const stateSchema = z.object({
-  /** v1 的版本键；v2 改为 schemaVersion（T-05） */
-  version: z.number().optional(),
-  schemaVersion: z.number().optional(),
+  schemaVersion: z.literal(2),
   topic: z.string(),
   name: z.string(),
   created: z.string().optional(),
@@ -61,3 +64,5 @@ export type Card = z.infer<typeof cardSchema>;
 export type Concept = z.infer<typeof conceptSchema>;
 export type Module = z.infer<typeof moduleSchema>;
 export type TopicState = z.infer<typeof stateSchema>;
+
+export const SCHEMA_VERSION = 2;

@@ -165,7 +165,7 @@ describe('自描述', () => {
     );
     expect(result.domains.length).toBe(8);
     const total = result.domains.reduce((sum, domain) => sum + domain.commands.length, 0);
-    expect(total).toBe(39);
+    expect(total).toBe(40);
     expect(result.domains.every((domain) => domain.commands.every((item) => item.command.length > 0))).toBe(true);
   });
 

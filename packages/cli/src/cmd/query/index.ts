@@ -9,6 +9,7 @@ import { computeMastery, readReviews } from '../../lib/srs-model.ts';
 import { scoreTopic } from '../../lib/score.ts';
 import { CliError, EXIT } from '../../lib/exit.ts';
 import { NOTES_DIR, topicsRoot } from '../../lib/paths.ts';
+import { earliestDueOf } from '../../lib/graph.ts';
 import type { TopicState } from '../../schema/state.ts';
 
 /**
@@ -162,13 +163,6 @@ const conceptsCommand = defineCliCommand({
       const { conceptBadges } = computeMastery(state);
 
       for (const concept of scored.concepts) {
-        const cards = (state.concepts[concept.concept]?.cards ?? [])
-          .map((id) => state.cards[id])
-          .filter((card) => Boolean(card));
-        const dues = cards
-          .map((card) => card!.due)
-          .filter((due): due is string => typeof due === 'string')
-          .sort();
         rows.push({
           topic: slug,
           concept: concept.concept,
@@ -176,7 +170,7 @@ const conceptsCommand = defineCliCommand({
           module: concept.module,
           mastery: concept.metrics.mastery.score,
           state: conceptBadges[concept.concept] ?? 'unseen',
-          due: dues.length ? (dues[0] as string) : null,
+          due: earliestDueOf(state, concept.concept),
         });
       }
     }

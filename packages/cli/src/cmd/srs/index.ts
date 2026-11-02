@@ -12,6 +12,7 @@ import { assertSlug, clampLimit, formatSince, localDate, nowInfo, round, diffDay
 import { intArg, optionalString, slugListArg } from '../../lib/args.ts';
 import { atomicWrite, listStrayTemp, listTopics, readState, writeText } from '../../lib/store.ts';
 import { MEMORY_DIR, TOPICS_DIR, topicDir } from '../../lib/paths.ts';
+import { cardsOfConcept } from '../../lib/graph.ts';
 import { DEFAULT_DESIRED_RETENTION, retrievability } from '../../lib/fsrs.ts';
 import { withTopicLock } from '../../lib/lock.ts';
 import {
@@ -143,7 +144,7 @@ const initCommand = defineCliCommand({
     return withTopicLock(dir, () => {
       const today = localDate();
       const state: TopicState = {
-        version: 1,
+        schemaVersion: 2,
         topic: slug,
         name,
         created: today,
@@ -246,7 +247,7 @@ const addModule = defineCliCommand({
     return withTopicLock(topicDir(workspace, slug), () => {
       const state = readState<TopicState>(workspace, slug);
       if (state.modules[id]) throw new Error(`module already exists: ${id}`);
-      state.modules[id] = { id, name, concepts: [] };
+      state.modules[id] = { id, name };
       saveState(workspace, slug, state);
       appendSession(workspace, slug, 'add-module', { id, name });
       return { ok: true, topic: slug, module: id };
@@ -282,8 +283,7 @@ const addConcept = defineCliCommand({
       if (state.concepts[id]) throw new Error(`concept already exists: ${id}`);
       const targetModule = state.modules[moduleId];
       if (!targetModule) throw new Error(`module not found: ${moduleId}`);
-      state.concepts[id] = { id, name, module: moduleId, prereq, links, cards: [] };
-      targetModule.concepts.push(id);
+      state.concepts[id] = { id, name, module: moduleId, prereq, links };
       saveState(workspace, slug, state);
       appendSession(workspace, slug, 'add-concept', { id, name, module: moduleId, prereq, links });
       return { ok: true, topic: slug, concept: id, module: moduleId };
@@ -331,10 +331,8 @@ const addCard = defineCliCommand({
         due: null,
         reps: 0,
         lapses: 0,
-        lastConfidence: null,
         created: localDate(),
       };
-      concept.cards.push(id);
       saveState(workspace, slug, state);
       appendSession(workspace, slug, 'add-card', { card: id, concept: conceptId });
       return { ok: true, topic: slug, card: id, concept: conceptId };
@@ -431,7 +429,7 @@ const auditCommand = defineCliCommand({
       .sort((a, b) => (a.card < b.card ? -1 : a.card > b.card ? 1 : 0));
 
     const conceptsWithoutCards = Object.values(state.concepts)
-      .filter((concept) => concept.cards.length === 0)
+      .filter((concept) => cardsOfConcept(state, concept.id).length === 0)
       .map((concept) => ({ concept: concept.id, name: concept.name, module: concept.module }))
       .sort((a, b) => (a.concept < b.concept ? -1 : a.concept > b.concept ? 1 : 0));
 

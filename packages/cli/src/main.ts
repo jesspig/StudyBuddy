@@ -1,9 +1,10 @@
 #!/usr/bin/env bun
 import process from 'node:process';
-import { runCommand, showUsage } from 'citty';
+import { runCommand, showUsage, type CommandDef } from 'citty';
 import pkg from '../package.json';
 import { DOMAINS, DOMAIN_NAMES } from './cmd/index.ts';
 import { capabilitiesCommand, doctorCommand, schemaCommand } from './cmd/ops.ts';
+import { migrateCommand } from './cmd/migrate.ts';
 import { CliError, EXIT, type ExitCode } from './lib/exit.ts';
 
 /**
@@ -16,11 +17,14 @@ const VERSION = pkg.version;
 const HELP_FLAGS = ['--help', '-h'];
 
 /** 顶层自描述命令（IF-02）。它们不属于任何域，直接挂在根上。 */
-const TOP_LEVEL = {
+// 四条顶层命令的参数表各不相同，域表这里只关心「名字 → 可执行定义」，
+// 与 Domain.commands 同样擦成 CommandDef<any>，否则会被泛型逆变卡住。
+const TOP_LEVEL: Record<string, CommandDef<any>> = {
   capabilities: capabilitiesCommand,
   schema: schemaCommand,
   doctor: doctorCommand,
-} as const;
+  migrate: migrateCommand,
+};
 
 const TOP_LEVEL_NAMES = Object.keys(TOP_LEVEL);
 

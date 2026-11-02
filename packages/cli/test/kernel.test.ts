@@ -131,12 +131,13 @@ describe('贝叶斯知识追踪', () => {
 
 function freshState(): TopicState {
   return {
+    schemaVersion: 2,
     topic: 'fresh',
     name: 'Fresh',
     desiredRetention: 0.9,
     params: null,
-    modules: { 'm-1': { id: 'm-1', name: 'M', concepts: ['c-1'] } },
-    concepts: { 'c-1': { id: 'c-1', name: 'C', module: 'm-1', prereq: [], links: [], cards: ['k-0001'] } },
+    modules: { 'm-1': { id: 'm-1', name: 'M' } },
+    concepts: { 'c-1': { id: 'c-1', name: 'C', module: 'm-1', prereq: [], links: [] } },
     cards: { 'k-0001': { id: 'k-0001', concept: 'c-1', stability: null, difficulty: null } },
   };
 }
@@ -155,14 +156,15 @@ describe('评分', () => {
 
   test('mastery and knowledge total have values after objective reviews', () => {
     const state: TopicState = {
+      schemaVersion: 2,
       topic: 'measured',
       name: 'Measured',
       desiredRetention: 0.9,
       params: null,
-      modules: { 'm-1': { id: 'm-1', name: 'M', concepts: ['c-1', 'c-2'] } },
+      modules: { 'm-1': { id: 'm-1', name: 'M' } },
       concepts: {
-        'c-1': { id: 'c-1', name: 'C1', module: 'm-1', prereq: [], links: [], cards: ['k-0001'] },
-        'c-2': { id: 'c-2', name: 'C2', module: 'm-1', prereq: [], links: [], cards: ['k-0002'] },
+        'c-1': { id: 'c-1', name: 'C1', module: 'm-1', prereq: [], links: [] },
+        'c-2': { id: 'c-2', name: 'C2', module: 'm-1', prereq: [], links: [] },
       },
       cards: {
         'k-0001': { id: 'k-0001', concept: 'c-1', stability: 10, difficulty: 5 },
@@ -197,12 +199,13 @@ describe('评分', () => {
 
   test('Brier flags overconfidence when confident and wrong', () => {
     const state: TopicState = {
+      schemaVersion: 2,
       topic: 'brier',
       name: 'Brier',
       desiredRetention: 0.9,
       params: null,
-      modules: { 'm-1': { id: 'm-1', name: 'M', concepts: ['c-1'] } },
-      concepts: { 'c-1': { id: 'c-1', name: 'C', module: 'm-1', prereq: [], links: [], cards: ['k-0001'] } },
+      modules: { 'm-1': { id: 'm-1', name: 'M' } },
+      concepts: { 'c-1': { id: 'c-1', name: 'C', module: 'm-1', prereq: [], links: [] } },
       cards: { 'k-0001': { id: 'k-0001', concept: 'c-1', stability: null, difficulty: null } },
     };
     const reviews = [

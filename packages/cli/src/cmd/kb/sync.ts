@@ -6,6 +6,7 @@ import { scoreConcept } from '../../lib/score.ts';
 import { bundleRoot, loadConcepts } from '../../lib/kb-bundle.ts';
 import { nowInfo } from '../../lib/util.ts';
 import { reviewsFile } from '../../lib/paths.ts';
+import { cardsOfConcept, earliestDueOf } from '../../lib/graph.ts';
 import { BUNDLE_ARG } from './commands.ts';
 import type { TopicState } from '../../schema/state.ts';
 import type { Review } from '../../schema/review.ts';
@@ -106,7 +107,7 @@ export const syncCommand = defineCliCommand({
       const reviews = readJsonl<Review>(reviewsFile(workspace, topic));
       const scored = scoreConcept(state, reviews, conceptId, info.date);
 
-      const cards = concept.cards.map((id) => state.cards[id]).filter((card) => Boolean(card));
+      const cards = cardsOfConcept(state, concept.id);
       const stabilities = cards
         .map((card) => card!.stability)
         .filter((value): value is number => typeof value === 'number');
@@ -115,16 +116,13 @@ export const syncCommand = defineCliCommand({
         ? cards.map((card) => card!.status ?? 'new').sort()[0]
         : 'new';
 
-      const dues = cards
-        .map((card) => card!.due)
-        .filter((due): due is string => typeof due === 'string')
-        .sort();
+      const earliestDue = earliestDueOf(state, concept.id);
 
       const learning = {
         mastery: scored.metrics.mastery.score,
         retention: scored.metrics.retention.score ?? retentionFromStability(stability),
         stability_days: stability,
-        due: dues.length ? dues[0] : null,
+        due: earliestDue,
         state: stateOfStability(stability, cardStatus),
         at: info.utc,
       };

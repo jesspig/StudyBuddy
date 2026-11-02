@@ -273,18 +273,25 @@ describe('评分派生', () => {
     const ws = tempWorkspace('easy');
     seed(ws, 'easy');
 
-    const first = ok(ws, ['srs', 'rate', 'easy', 'k-0001', '--correct', 'yes', '--task', 'recall', '--dur', '100']);
+    // v2 不再接受 --dur：耗时由作答区间计算，模型无法自报
+    const timed = (startedAt: string, answeredAt: string): string[] => [
+      'srs', 'rate', 'easy', 'k-0001', '--correct', 'yes', '--task', 'recall',
+      '--started-at', startedAt, '--answered-at', answeredAt,
+    ];
+
+    const first = ok(ws, timed('2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.100Z'));
     expect(first['ratingWord']).toBe('good');
+    expect(first['durMs']).toBe(100);
 
     for (let i = 0; i < 3; i += 1) {
-      ok(ws, ['srs', 'rate', 'easy', 'k-0001', '--correct', 'yes', '--task', 'recall', '--dur', '10000']);
+      ok(ws, timed(`2026-10-0${i + 2}T00:00:00.000Z`, `2026-10-0${i + 2}T00:00:10.000Z`));
     }
 
-    const fast = ok(ws, ['srs', 'rate', 'easy', 'k-0001', '--correct', 'yes', '--task', 'recall', '--dur', '100']);
+    const fast = ok(ws, timed('2026-10-06T00:00:00.000Z', '2026-10-06T00:00:00.100Z'));
     expect(fast['ratingWord']).toBe('easy');
     expect(fast['derivedBy']).toBe('fast-recall');
 
-    const slow = ok(ws, ['srs', 'rate', 'easy', 'k-0001', '--correct', 'yes', '--task', 'recall', '--dur', '10000']);
+    const slow = ok(ws, timed('2026-10-07T00:00:00.000Z', '2026-10-07T00:00:10.000Z'));
     expect(slow['ratingWord']).toBe('good');
   });
 });
