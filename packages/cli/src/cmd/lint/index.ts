@@ -97,4 +97,5 @@ export default buildDomain({
   name: 'lint',
   description: DESCRIPTION,
   commands: { skills: skillsCommand },
+  usage: USAGE,
 });

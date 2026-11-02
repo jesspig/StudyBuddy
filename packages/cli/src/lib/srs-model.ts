@@ -14,6 +14,7 @@ import {
   stateFile,
 } from './paths.ts';
 import type { TopicState } from '../schema/state.ts';
+import { cardsOfConcept, conceptsOfModule, modulesOf } from './graph.ts';
 import type { Review } from '../schema/review.ts';
 import type { Session } from '../schema/session.ts';
 
@@ -111,19 +112,16 @@ export function renderOutline(state: TopicState): string {
     `- desiredRetention: ${state.desiredRetention ?? DEFAULT_DESIRED_RETENTION}`,
     '',
   ];
-  for (const module of Object.values(state.modules)) {
+  for (const module of modulesOf(state)) {
     lines.push(`## ${module.name} (\`${module.id}\`)`, '');
-    const concepts = module.concepts
-      .map((id) => state.concepts[id])
-      .filter((concept) => Boolean(concept));
+    const concepts = conceptsOfModule(state, module.id);
     if (concepts.length === 0) lines.push('_（暂无概念）_', '');
     for (const concept of concepts) {
-      lines.push(`### ${concept!.name} (\`${concept!.id}\`)`, '');
-      if (concept!.prereq.length) lines.push(`- prereq: ${concept!.prereq.map((x) => `\`${x}\``).join(', ')}`);
-      if (concept!.links.length) lines.push(`- links: ${concept!.links.map((x) => `\`${x}\``).join(', ')}`);
-      for (const cardId of concept!.cards) {
-        const card = state.cards[cardId];
-        if (card) lines.push(`- \`${card.id}\` [${card.status ?? 'new'}] ${card.q ?? ''}`);
+      lines.push(`### ${concept.name} (\`${concept.id}\`)`, '');
+      if (concept.prereq.length) lines.push(`- prereq: ${concept.prereq.map((x) => `\`${x}\``).join(', ')}`);
+      if (concept.links.length) lines.push(`- links: ${concept.links.map((x) => `\`${x}\``).join(', ')}`);
+      for (const card of cardsOfConcept(state, concept.id)) {
+        lines.push(`- \`${card.id}\` [${card.status ?? 'new'}] ${card.q ?? ''}`);
       }
       lines.push('');
     }
@@ -174,12 +172,8 @@ export function computeMastery(state: TopicState): MasteryResult {
     let completionNumerator = 0;
     const concepts: ConceptMastery[] = [];
 
-    for (const conceptId of module.concepts) {
-      const concept = state.concepts[conceptId];
-      if (!concept) continue;
-      const cards = concept.cards
-        .map((id) => state.cards[id])
-        .filter((card) => Boolean(card));
+    for (const concept of conceptsOfModule(state, module.id)) {
+      const cards = cardsOfConcept(state, concept.id);
       let badge: Badge = cards.length ? 'mastered' : 'unseen';
       let minStability: number | null = null;
       const cardOut: CardOut[] = [];
@@ -210,7 +204,7 @@ export function computeMastery(state: TopicState): MasteryResult {
         cards: cardOut,
       });
 
-      conceptBadges[conceptId] = badge;
+      conceptBadges[concept.id] = badge;
       if (badge === 'good' || badge === 'mastered') completionNumerator += 1;
       summary[badge] += 1;
       summary.total += 1;
@@ -307,7 +301,6 @@ export function replayCard(
     due: null,
     reps: 0,
     lapses: 0,
-    lastConfidence: null,
   };
   const history: ReplayHistoryEntry[] = [];
 
@@ -331,7 +324,6 @@ export function replayCard(
     card['reps'] = ((card['reps'] as number) ?? 0) + 1;
     card['lastReview'] = day;
     card['due'] = addDays(day, interval(retention, result.stability, params));
-    card['lastConfidence'] = review.conf ?? null;
   }
 
   return { card, history };

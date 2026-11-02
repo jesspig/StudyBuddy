@@ -130,4 +130,5 @@ export default buildDomain({
   name: 'init',
   description: DESCRIPTION,
   commands: { create, verify, migrate: migrateCommand },
+  usage: USAGE,
 });

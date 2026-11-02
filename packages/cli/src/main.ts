@@ -1,8 +1,10 @@
 #!/usr/bin/env bun
 import process from 'node:process';
-import { runCommand, showUsage } from 'citty';
+import { runCommand, showUsage, type CommandDef } from 'citty';
 import pkg from '../package.json';
 import { DOMAINS, DOMAIN_NAMES } from './cmd/index.ts';
+import { capabilitiesCommand, doctorCommand, schemaCommand } from './cmd/ops.ts';
+import { migrateCommand } from './cmd/migrate.ts';
 import { CliError, EXIT, type ExitCode } from './lib/exit.ts';
 
 /**
@@ -14,15 +16,30 @@ const VERSION = pkg.version;
 
 const HELP_FLAGS = ['--help', '-h'];
 
+/** 顶层自描述命令（IF-02）。它们不属于任何域，直接挂在根上。 */
+// 四条顶层命令的参数表各不相同，域表这里只关心「名字 → 可执行定义」，
+// 与 Domain.commands 同样擦成 CommandDef<any>，否则会被泛型逆变卡住。
+const TOP_LEVEL: Record<string, CommandDef<any>> = {
+  capabilities: capabilitiesCommand,
+  schema: schemaCommand,
+  doctor: doctorCommand,
+  migrate: migrateCommand,
+};
+
+const TOP_LEVEL_NAMES = Object.keys(TOP_LEVEL);
+
 const OVERVIEW = [
   `learn-note ${VERSION}`,
   '',
   '用法: learn-note DOMAIN COMMAND [位置参数] [--标志] [--workspace 目录] [--json]',
   '',
   `可用域: ${DOMAIN_NAMES.join(' | ')}`,
+  `自描述: ${TOP_LEVEL_NAMES.join(' | ')}`,
   '',
   '查看域内指令: learn-note DOMAIN --help',
   '查看指令详情: learn-note DOMAIN COMMAND --help',
+  '查看命令签名: learn-note capabilities',
+  '查看数据结构: learn-note schema',
   '查看版本:     learn-note --version',
   '',
 ].join('\n');
@@ -65,6 +82,13 @@ async function main(argv: string[]): Promise<ExitCode> {
 
   if (first.startsWith('-')) {
     return fail(EXIT.USAGE, `unknown flag: ${first}`, '用法见: learn-note --help');
+  }
+
+  // 顶层自描述命令先于域解析：它们与「域 指令」同一层，但不受域表约束。
+  const topLevel = TOP_LEVEL[first as keyof typeof TOP_LEVEL];
+  if (topLevel) {
+    await runCommand(topLevel, { rawArgs: rest });
+    return EXIT.OK;
   }
 
   const domain = DOMAINS[first];

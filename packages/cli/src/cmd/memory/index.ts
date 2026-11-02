@@ -245,4 +245,5 @@ export default buildDomain({
     context: contextCommand,
     rebuild: rebuildCommand,
   },
+  usage: USAGE,
 });

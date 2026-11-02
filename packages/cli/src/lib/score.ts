@@ -6,6 +6,7 @@ import {
 import { clamp, round } from './util.ts';
 import { DEFAULT_BKT, replayMastery } from './bkt.ts';
 import type { Concept, TopicState } from '../schema/state.ts';
+import { conceptsOfModule, cardsOfConcept, modulesOf } from './graph.ts';
 import type { Review } from '../schema/review.ts';
 
 /**
@@ -111,7 +112,7 @@ function retentionOf(state: TopicState): number {
 }
 
 function cardsOf(state: TopicState, concept: Concept) {
-  return concept.cards.map((id) => state.cards[id]).filter((card) => Boolean(card));
+  return cardsOfConcept(state, concept.id);
 }
 
 function stabilitiesOf(cards: ReadonlyArray<{ stability?: number | null }>): number[] {
@@ -141,9 +142,9 @@ export function scoreConcept(
   if (!concept) throw new Error(`concept not found: ${conceptId}`);
   const params = paramsOf(state);
   const retention = retentionOf(state);
-  const cardIds = new Set(concept.cards);
-  const cardReviews = reviews.filter((review) => cardIds.has(review.card));
   const cards = cardsOf(state, concept);
+  const cardIds = new Set(cards.map((card) => card.id));
+  const cardReviews = reviews.filter((review) => cardIds.has(review.card));
   const stabilities = stabilitiesOf(cards);
 
   const observations = objectiveObservations(cardReviews);
@@ -265,9 +266,9 @@ export function scoreTopic(state: TopicState, reviews: readonly Review[], _today
   }
 
   const moduleMeans: number[] = [];
-  for (const module of Object.values(state.modules)) {
-    const values = module.concepts
-      .map((id) => byId.get(id))
+  for (const module of modulesOf(state)) {
+    const values = conceptsOfModule(state, module.id)
+      .map((concept) => byId.get(concept.id))
       .filter((concept): concept is ConceptScore => Boolean(concept) && concept!.metrics.mastery.status === 'measured')
       .map((concept) => concept.metrics.mastery.score as number);
     if (values.length) moduleMeans.push(values.reduce((sum, value) => sum + value, 0) / values.length);

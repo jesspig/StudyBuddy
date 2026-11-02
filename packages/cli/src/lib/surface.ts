@@ -26,7 +26,7 @@ export const COMMAND_SURFACE: Readonly<Record<string, readonly string[]>> = Obje
     'rebuild',
     'audit',
   ],
-  kb: ['new', 'fix', 'check', 'reindex', 'links', 'scan', 'lint', 'rename', 'move', 'rm', 'sync'],
+  kb: ['new', 'fix', 'check', 'reindex', 'links', 'scan', 'lint', 'rename', 'move', 'rm', 'sync', 'show'],
   query: ['notes', 'concepts'],
   score: ['topic', 'concept'],
   memory: ['observe', 'promote', 'distill', 'context', 'rebuild'],

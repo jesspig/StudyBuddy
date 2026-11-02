@@ -18,12 +18,15 @@ export interface Domain {
   command: CommandDef<any>;
   /** 指令名到命令定义的映射 */
   commands: Record<string, CommandDef<any>>;
+  /** 指令名到一行用法的映射，供 capabilities 输出 */
+  usage: Record<string, string>;
 }
 
 export interface DomainInput {
   name: string;
   description: string;
   commands: Record<string, CommandDef<any>>;
+  usage: Record<string, string>;
 }
 
 export function buildDomain(input: DomainInput): Domain {
@@ -35,5 +38,6 @@ export function buildDomain(input: DomainInput): Domain {
       subCommands: input.commands,
     }),
     commands: input.commands,
+    usage: input.usage,
   };
 }

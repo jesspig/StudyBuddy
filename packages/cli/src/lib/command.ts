@@ -17,7 +17,7 @@ export interface CommandSpec<T extends ArgsDef> {
   usage: string;
   help: string;
   args: T;
-  run: (input: { args: ParsedArgs<T>; workspace: string }) => unknown;
+  run: (input: { args: ParsedArgs<T>; workspace: string }) => unknown | Promise<unknown>;
 }
 
 /** 所有指令共有的两个参数。 */
@@ -26,15 +26,48 @@ export const COMMON_ARGS = {
   json: { type: 'boolean', description: '输出完整 JSON 而非摘要' },
 } as const satisfies ArgsDef;
 
+/**
+ * 严格参数校验：出现未声明的 flag 直接退出码 1（FR-08 / AC-05）。
+ *
+ * citty 默认对未知 flag 睁一只眼闭一只眼，把它塞进解析结果了事。这在 CLI 里是坏消息：
+ * 打错一个字母（`--mastry-lt`）不会报错，只会安静地返回全量结果，
+ * 调用方还以为筛选生效了。宁可报错，也不能让「筛选条件被忽略」看起来像成功。
+ */
+function assertKnownFlags(rawArgs: readonly string[], args: ArgsDef, command: string): void {
+  const known = new Set<string>();
+  for (const [name, def] of Object.entries(args)) {
+    known.add(name);
+    const alias = (def as { alias?: string | string[] }).alias;
+    const aliases = Array.isArray(alias) ? alias : alias ? [alias] : [];
+    for (const item of aliases) known.add(item);
+  }
+  // --help 由入口与 citty 处理，不算未知
+  known.add('help');
+  known.add('h');
+
+  for (const raw of rawArgs) {
+    if (!raw.startsWith('--')) continue;
+    const name = raw.slice(2).split('=')[0] as string;
+    if (known.has(name)) continue;
+    throw new CliError(
+      EXIT.USAGE,
+      `命令 ${command} 不认识参数 --${name}；本指令支持：${[...known].map((item) => `--${item}`).join(' ')}`,
+    );
+  }
+}
+
 export function defineCliCommand<T extends ArgsDef>(spec: CommandSpec<T>): CommandDef<T> {
   return defineCommand({
     meta: { name: spec.name, description: `${spec.summary}（${spec.usage}）` },
     args: spec.args,
-    run({ args }) {
-      const flat = args as unknown as Record<string, unknown>;
+    run: async (context) => {
+      assertKnownFlags(context.rawArgs, spec.args, spec.name);
+      const flat = context.args as unknown as Record<string, unknown>;
       const workspaceFlag = typeof flat['workspace'] === 'string' ? (flat['workspace'] as string) : undefined;
       const workspace = resolveWorkspace(workspaceFlag);
-      const result = spec.run({ args, workspace });
+      // 必须 await：有些指令要动态取域表（capabilities），返回的是 Promise。
+      // 直接序列化 Promise 会得到 `{}`，而且退出码还是 0——最糟的那种「成功」。
+      const result = await spec.run({ args: context.args, workspace });
       emit(result, flat['json'] === true);
       return result;
     },
