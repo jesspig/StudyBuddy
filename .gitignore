@@ -28,3 +28,6 @@ notes/
 
 # Git 工作树容器：由 plan-executor 创建，内容随分支走，不入库
 .worktrees/
+
+# 数据迁移备份：由 learn-note migrate 生成，本地保留即可
+.backup-*/

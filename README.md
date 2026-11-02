@@ -1,120 +1,134 @@
 # learn-note
 
-一个「AI 辅助学习 / 研究」工作区。AI 当老师，我当学生 —— **我学知识，AI 学我**；做项目时它还是研究员。
+把「学习」这件事里所有确定性的部分交给工具，把理解、判断与措辞留给人（或模型）。
 
-## 结构
+`learn-note` 是一个本地优先的学习系统，由两部分组成：
 
-```text
-AGENTS.md                 宪法：总是生效的硬约束（20 条，由模板生成）
-.markdownlint.jsonc       Markdown 校验配置（中文文档的行宽/表格对齐不适用默认规则）
-
-.agents/
-├── skills/               9 个技能（方法层）
-│   ├── workspace-init/   一次性：初始化新仓库
-│   ├── evidence/         事实查证纪律 + 来源分级（A–F）
-│   ├── learner-model/    学习者画像（三层记忆）
-│   ├── learning-science/ 学习科学证据底座（5 份 references）
-│   ├── srs/              调度（FSRS-6）+ 评分（BKT / Brier）
-│   ├── learn/ quiz/ note/ research/
-├── scripts/              全部脚本（一个指令一个文件，说明书与代码同文件）
-│   ├── main.mjs          入口：node .agents/scripts/main.mjs <域> <指令>
-│   ├── templates/        宪法模板
-│   ├── lib/              纯函数库（无 I/O）：util / store / frontmatter / fsrs / bkt / score / …
-│   ├── cmd/              各域指令：init srs kb score memory source lint
-│   └── test/run.mjs      全量测试（35 项）
-└── design/               设计文档（index.md 地图 + 7 篇专题，按需读取）
-```
-
-```text
-notes/                    ① 我的知识资产【人读，任何 Markdown 工具可用】
-├── index.md  log.md      （脚本生成）
-└── <主题>/{index.md, mission.md, <标题>.md}
-
-.memory/                  ② 大模型的记忆【机器读】
-├── profile.md            L1 常驻（≤30 行）
-├── profile/<领域>.md      L2 按需（每片 ≤100 行）
-├── observations.jsonl    L3 全量（append-only，事实来源）
-├── sources.jsonl         来源登记
-├── topics/<slug>/        调度状态（state.json / reviews.jsonl / outline.md / …）
-└── scores/               评分快照
-```
-
-## 四层职责
-
-| 层 | 位置 | 说明 |
+| 部分 | 是什么 | 解决什么 |
 | --- | --- | --- |
-| 宪法 | `AGENTS.md` | 总是生效；规则冲突时以它为准 |
-| 方法 | `.agents/skills/` | 按需加载 |
-| 脚本 | `.agents/scripts/` | 确定性计算与 I/O |
-| 数据 | `notes/` + `.memory/` | 人读 / 机器读分家 |
+| **命令行工具** | 单文件二进制，零运行时依赖 | 时间、间隔、评分、索引、画像派生、查询 |
+| **技能册** | 8 个 Agent Skill | 教学编排、出题、笔记、画像、证据判定、研究 |
 
-**一条铁律**：**正文由模型写；frontmatter、`index.md`、`log.md`、`state.json` 由脚本写，模型禁止手改。**
+设计上的核心取舍只有一条：**模型不碰数字，工具不碰判断**。
+自己算的间隔一定会漂，自己写的状态一定会和日志打架。
 
-## 脚本域
+## 一键部署
 
-| 域 | 职责 |
-| --- | --- |
-| `init` | 工作区初始化 / 自检 / 旧结构迁移 |
-| `srs` | 间隔重复调度、掌握度徽章、学习轨迹、回路审计 |
-| `kb` | 知识库：新建/规范化/索引/链接/概览/校验/改名/移动/删除/快照 |
-| `score` | 掌握度与多套评分（BKT / 保持 / 独立 / 迁移 / 校准） |
-| `memory` | 学习者画像三层记忆（观察/提升/蒸馏/上下文/重建） |
-| `source` | 来源登记与核实状态 |
-| `lint` | 一致性校验（文档 ↔ 脚本命令漂移） |
+把下面这段完整交给支持 Agent Skill 的对话工具，它会自己完成安装、初始化与自检。
+**不需要逐条手动执行**。
 
-## 怎么用
+````text
+帮我部署 learn-note 学习系统。按以下步骤做，每步失败就停下来告诉我原因，不要跳过。
 
-```bash
-node .agents/scripts/main.mjs --help              # 全部域
-node .agents/scripts/main.mjs srs --help          # 某域的全部指令
-node .agents/scripts/main.mjs srs rate --help     # 某指令的详细说明
-node .agents/scripts/test/run.mjs                 # 跑测试
-```
+1. 检查环境：确认 bun 可用（bun --version）。不可用就先装 bun，再继续。
+   如果 bun 装不上，检查 node 是否 >= 18 可用作回退。
 
-常用：
+2. 安装命令行工具：
+   npm install -g learn-note
+   安装后执行 learn-note --version 确认可用。
+   如果 npm 全局安装失败，改用 bun add -g learn-note；两者都失败就停下并告诉我完整报错。
 
-```bash
-node .agents/scripts/main.mjs srs now             # 现在几点、该复习什么
-node .agents/scripts/main.mjs srs audit <slug>    # 回路审计（未复习/无卡/逾期/残留）
-node .agents/scripts/main.mjs score topic <slug>  # 主题评分表
-node .agents/scripts/main.mjs kb scan             # 知识库概览（只读元数据）
-node .agents/scripts/main.mjs memory context      # 会话开场加载画像（L1 + 相关 L2）
-node .agents/scripts/main.mjs lint skills         # 检查文档里引用的命令是否还存在
-```
+3. 安装技能册：把本仓库 skills/ 下的 8 个目录复制到你读取技能的目录
+   （通常是 ~/.claude/skills/ 或项目内的 skills/，以你所在工具的规定为准）。
+   复制后确认这 8 个名字都在：learn-note、learn-note-cli、learn-note-quiz、
+   learn-note-srs、learn-note-notes、learn-note-profile、learn-note-science、learn-note-research。
 
-**只读指令可并行，写指令必须串行**（并行写会竞争 `state.json`，曾丢过卡）。
+4. 初始化当前目录：learn-note init create
+   然后运行 learn-note init verify 与 learn-note doctor，把两份输出原样贴给我。
 
-对话里直接说即可：
+5. 自检三项：
+   learn-note capabilities   # 应当列出 8 个域
+   learn-note schema         # 应当输出 5 类数据结构
+   learn-note query notes    # 空库应返回 0 项而不是报错
 
-- 「我想学 HTTP 状态码」→ `learn` + `srs`
-- 「考考我」→ `quiz`
-- 「我该复习什么了」→ `srs`
-- 「我学得怎么样」→ `score`
-- 「帮我调研一下 X 方案」→ `research`（技术研究）
-- 「帮我写篇关于 X 的综述」→ `research`（学术研究）
-- 「记笔记」→ `note`
-- 「初始化仓库」→ `workspace-init`
+6. 全部通过后，告诉我三件事：当前版本号、数据目录位置、以及接下来可以用的三条指令
+   （建议从「我今天该复习什么」开始）。
 
-## 设计约束（摘要）
+禁止事项：
+- 不要手动创建 .memory/ 或 notes/ 下的任何文件，交给 init create。
+- 不要改 AGENTS.md，它是工具生成的约束文件。
+- 不要用「手动算日期」的方式替代工具调用。
+````
 
-- **工具中立**：任何 Markdown 编辑器都能正确使用；链接用标准 Markdown 格式。
-- **文件名用中文**，与 frontmatter 的 `title` 一致（人读优先）。
-- **信心不进评分**：评分由客观信号（对错/提示/尝试次数/题型）程序化派生；信心只用于元认知校准。
-- **不追求玄学**：拒绝学习风格论、速读、固定扩展间隔表等已被证伪的做法。
-- **禁止凭记忆生成引用**。
-- **时间与调度一律由脚本提供**，禁止模型心算或凭记忆推断。
+同源版本在 [`docs/deploy-prompt.md`](docs/deploy-prompt.md)，两处内容必须一致。
 
-完整约束见 `AGENTS.md`；设计理由见 `.agents/design/index.md`（按主题拆分的地图）。
-
-## 前提
-
-只依赖 **Node.js ≥ 18**（脚本用纯标准库，零依赖）。
-
-## 在新仓库使用
+## 手动安装（三步）
 
 ```bash
-cp -r <本仓库>/.agents  <新仓库>/.agents    # 复制方法与脚本
-# 然后在 OpenCode 里说「初始化仓库」，或运行：
-node .agents/scripts/main.mjs init create    # 生成宪法 + 数据骨架
-node .agents/scripts/main.mjs init verify    # 自检
+# 1. 安装命令行工具
+npm install -g learn-note
+
+# 2. 安装技能册：把 skills/ 下的 8 个目录复制到你所用工具的技能目录
+cp -r skills/* ~/.claude/skills/
+
+# 3. 初始化工作区
+learn-note init create && learn-note init verify
 ```
+
+验证：
+
+```bash
+learn-note --version
+learn-note doctor
+learn-note capabilities
+```
+
+## 什么时候说什么话
+
+| 你说 | 触发的技能 | 会发生什么 |
+| --- | --- | --- |
+| 「教我 X」「我想学 X」 | `learn-note` | 查时间与到期 → 读画像 → 立使命 → 前测 → 拆解 → 讲解 |
+| 「考考我」「检查我记住了吗」 | `learn-note-quiz` | 零提示出题、交错练习、反馈与客观信号记录 |
+| 「我今天该复习什么」 | `learn-note-srs` | 按召回概率排出到期队列，先救快忘的 |
+| 「记一下这个」「整理成笔记」 | `learn-note-notes` | 原子化、标准链接、来源标注、元数据规范化 |
+| 「记住我的习惯」「我老是在哪卡住」 | `learn-note-profile` | 从可观测行为更新三层画像 |
+| 「这样学科学吗」「这说法靠谱吗」 | `learn-note-science` | 给说法定证据等级，区分实证与类比 |
+| 「帮我查一下」「做个调研」 | `learn-note-research` | 立题 → 检索 → 留痕 → 综合 → 验证 → 产出 |
+| 「装不上」「命令报错」 | `learn-note-cli` | 按退出码分类排障，探测运行器并回退 |
+
+技能之间不互相点名：每个技能靠自己的触发条件被选中，靠行为描述协作。
+
+## 命令面
+
+命令的权威来源是工具本身，不是文档：
+
+```bash
+learn-note capabilities    # 8 个域、40 条指令与一行用法
+learn-note schema          # 5 类数据结构的 JSON Schema
+learn-note doctor          # 版本、可写性、模板完整性、孤立引用
+```
+
+八个域：`init`（工作区）、`srs`（调度）、`kb`（笔记）、`query`（查询）、
+`score`（评分）、`memory`（画像）、`source`（来源）、`lint`（一致性）。
+
+完整命令表见 [`skills/learn-note-cli/references/commands.md`](skills/learn-note-cli/references/commands.md)。
+
+## 数据在哪里
+
+```
+<workspace>/
+├── AGENTS.md             约束（工具生成，勿手改）
+├── notes/                你写的笔记与派生索引
+└── .memory/              工具维护的状态与事实日志
+    ├── observations.jsonl  画像事实层，只追加
+    ├── reviews.jsonl       复习记录，只追加
+    └── topics/<主题>/state.json  派生，可由日志重建
+```
+
+一条判据：**能由日志重建的都不许手改**。`state.json` 与 `index.md` 能重建，
+`observations.jsonl` 与 `reviews.jsonl` 是事实，只能追加。
+
+数据全部在本地，不上传、不联网、不需要账号。
+
+## 开发
+
+```bash
+cd packages/cli
+bun install
+bun test              # 87 项测试
+bunx tsc --noEmit     # 类型检查
+bun run build.ts      # 四平台单文件产物，输出到 dist/
+```
+
+架构约束在 [`AGENTS.md`](AGENTS.md)：数值算法与旧实现逐行等价，
+关系只存一个方向，派生文件不手改。
