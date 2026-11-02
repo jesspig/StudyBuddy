@@ -92,6 +92,21 @@ describe('未知参数', () => {
   });
 });
 
+describe('参数位置', () => {
+  test('--workspace 写在域前面与写在末尾等价', () => {
+    const ws = tempWorkspace();
+    const before = run(ws, ['init', 'create']);
+    expect(before.code).toBe(0);
+
+    const other = tempWorkspace();
+    // 前置写法必须真的作用到那个目录，而不是被当成未知 flag 丢掉
+    const prefixed = run(other, ['--workspace', other, 'init', 'create']);
+    expect(prefixed.code).toBe(0);
+    expect(fs.existsSync(path.join(other, 'AGENTS.md'))).toBe(true);
+    expect(fs.existsSync(path.join(other, 'notes', 'index.md'))).toBe(true);
+  });
+});
+
 describe('非法取值', () => {
   test('--correct 只接受 yes / no', () => {
     const ws = tempWorkspace();

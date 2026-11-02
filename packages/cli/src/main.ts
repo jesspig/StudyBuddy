@@ -32,6 +32,7 @@ const OVERVIEW = [
   `learn-note ${VERSION}`,
   '',
   '用法: learn-note DOMAIN COMMAND [位置参数] [--标志] [--workspace 目录] [--json]',
+  '      --workspace 可写在域前或末尾，位置不影响语义',
   '',
   `可用域: ${DOMAIN_NAMES.join(' | ')}`,
   `自描述: ${TOP_LEVEL_NAMES.join(' | ')}`,
@@ -67,8 +68,45 @@ function firstPositional(argv: readonly string[]): string | undefined {
   return argv.find((arg) => !arg.startsWith('-'));
 }
 
+/**
+ * 把 `--workspace` 从任意位置摘出来，统一在末尾重挂。
+ *
+ * 这样 `--workspace X srs due y`、`srs due y --workspace X`、`srs --workspace X due y`
+ * 三种写法等价。参数顺序不该成为使用门槛——尤其是这个参数几乎每个指令都收。
+ */
+function normalizeGlobalFlags(argv: readonly string[]): { argv: string[]; workspace: string | undefined } {
+  const rest: string[] = [];
+  let workspace: string | undefined;
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i] as string;
+    if (arg === '--workspace') {
+      const value = argv[i + 1];
+      if (value !== undefined && !value.startsWith('-')) {
+        workspace = value;
+        i += 1;
+        continue;
+      }
+    }
+    if (arg.startsWith('--workspace=')) {
+      workspace = arg.slice('--workspace='.length);
+      continue;
+    }
+    rest.push(arg);
+  }
+  return { argv: rest, workspace };
+}
+
+function withWorkspace(args: readonly string[], workspace: string | undefined): string[] {
+  return workspace === undefined ? [...args] : [...args, '--workspace', workspace];
+}
+
 async function main(argv: string[]): Promise<ExitCode> {
-  const [first, ...rest] = argv;
+  // `--workspace` 允许写在域前面（`learn-note --workspace X srs due y`）。
+  // 用户不该因为参数顺序不同就撞上「未知 flag」。做法是把前缀里的 --workspace
+  // 挪到末尾——所有指令都接受这个参数，位置对它们无意义。
+  const normalized = normalizeGlobalFlags(argv);
+  const [first, ...rest] = normalized.argv;
+  const globalWorkspace = normalized.workspace;
 
   if (first === undefined || first === '--help' || first === '-h' || first === 'help') {
     out(OVERVIEW);
@@ -87,7 +125,7 @@ async function main(argv: string[]): Promise<ExitCode> {
   // 顶层自描述命令先于域解析：它们与「域 指令」同一层，但不受域表约束。
   const topLevel = TOP_LEVEL[first as keyof typeof TOP_LEVEL];
   if (topLevel) {
-    await runCommand(topLevel, { rawArgs: rest });
+    await runCommand(topLevel, { rawArgs: withWorkspace(rest, globalWorkspace) });
     return EXIT.OK;
   }
 
@@ -126,7 +164,7 @@ async function main(argv: string[]): Promise<ExitCode> {
     );
   }
 
-  await runCommand(domain.command, { rawArgs: rest });
+  await runCommand(domain.command, { rawArgs: withWorkspace(rest, globalWorkspace) });
   return EXIT.OK;
 }
 
