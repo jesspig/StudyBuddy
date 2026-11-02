@@ -1,0 +1,30 @@
+{
+  "name": "learn-note",
+  "version": "0.1.0",
+  "description": "学习者知识库命令行：笔记元数据、复习调度、评分与画像",
+  "type": "module",
+  "bin": {
+    "learn-note": "./src/main.ts"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "bun": ">=1.2.0"
+  },
+  "scripts": {
+    "dev": "bun run src/main.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "build": "bun build src/main.ts --compile --outfile dist/learn-note"
+  },
+  "dependencies": {
+    "citty": "^0.2.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "typescript": "^7.0.2"
+  }
+}
