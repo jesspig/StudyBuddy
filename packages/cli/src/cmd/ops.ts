@@ -13,6 +13,7 @@ import { sessionSchema } from '../schema/session.ts';
 import { observationSchema } from '../schema/observation.ts';
 import { noteFrontmatterSchema } from '../schema/note.ts';
 import pkg from '../../package.json';
+import { BUILD_COMMIT, BUILD_TIME, IS_COMPILED } from '../lib/build-info.ts';
 
 /**
  * 自描述能力（IF-02 / FR-07）。
@@ -56,6 +57,7 @@ export const capabilitiesCommand = defineCliCommand({
     const { DOMAINS } = await import('./index.ts');
     return {
       version: pkg.version,
+      build: { commit: BUILD_COMMIT, time: BUILD_TIME, compiled: IS_COMPILED },
       domains: DOMAIN_ORDER.map((domain) => ({
         domain,
         description: DOMAINS[domain]?.description ?? '',
@@ -114,7 +116,7 @@ export const doctorCommand = defineCliCommand({
       checks.push({ check, ok, detail: detail ?? null });
     };
 
-    add(`版本 ${pkg.version}`, true);
+    add(`版本 ${pkg.version}`, true, `commit ${BUILD_COMMIT} / ${BUILD_TIME}`);
     add('内嵌模板完整', AGENTS_TEMPLATE.length > 200, `${AGENTS_TEMPLATE.length} 字符`);
 
     for (const dir of [NOTES_DIR, MEMORY_DIR]) {

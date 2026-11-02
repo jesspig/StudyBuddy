@@ -17,7 +17,9 @@
     "dev": "bun run src/main.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "build": "bun build src/main.ts --compile --outfile dist/learn-note"
+    "build": "bun run build.ts",
+    "build:one": "bun run build.ts windows-x64",
+    "smoke": "bun test test/smoke.test.ts"
   },
   "dependencies": {
     "citty": "^0.2.2",
