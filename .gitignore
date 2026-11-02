@@ -25,3 +25,6 @@ notes/
 
 # 规划工作区的证据与归档：体积大且可重跑，不入库
 .handoff/
+
+# Git 工作树容器：由 plan-executor 创建，内容随分支走，不入库
+.worktrees/
