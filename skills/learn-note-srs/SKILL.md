@@ -1,111 +1,56 @@
 ---
 name: learn-note-srs
-description: "间隔重复调度与轨迹：查时间、到期、复习安排、掌握度与遗忘原因。当用户说「现在几点」「该复习什么」「为什么总忘」「我老是犯同样的错」「下一步学什么」时触发。时间/间隔/评分只由工具派生；把观察记进画像用 profile、出题检测用 quiz。"
+description: "学生轨迹与检测：复习调度、掌握度与遗忘原因、零提示出题与反馈、可观测行为画像。当「该复习什么」「为什么总忘」「老是犯同样的错」「考考我」「检查掌握」「记住我的习惯」时触发。时间与评分由工具派生，主观量不进评分；教师教法经验另属一条线。"
 ---
 
-# 调度与轨迹
+# 学生轨迹与检测
 
-一切与时间有关的数字都必须来自工具。凭记忆说「上次是三天前」是最常见的错误来源，
-而且错了没人会发现——它只会让间隔悄悄偏离正确值。
+一切与时间、评分、行为记录有关的数字都来自工具；模型只提供客观信号与理解，不替工具做判断。
 
-## 三条硬规则
+## 路由表（按需读，不要开场全读）
 
-1. **时间由工具给**：`learn-note srs now` 返回本地日期、时区、周几。不要用「今天」这种词直接下判断。
-2. **间隔由工具算**：到期看 `due`，下次复习日看 `rate` 的输出。不要自己加天数。
-3. **评分由工具派生**：只提供客观信号（对错、提示层级、尝试次数、作答区间），
-   不要自己选 good 还是 hard。
-
-## 一次复习的完整动作
-
-```bash
-# 1. 今天该复习什么
-learn-note srs due <主题> --limit 10
-
-# 2. 逐张作答，记录客观信号
-learn-note srs rate <主题> <卡片> --correct yes \
-  --started-at 2026-11-02T10:00:00+08:00 \
-  --answered-at 2026-11-02T10:00:12+08:00 \
-  --session-id s-20261102-1
-
-# 3. 看这次复习后的掌握度变化
-learn-note srs mastery <主题>
-```
-
-`rate` 会告诉你 `derivedBy`，也就是哪条规则命中了：
-`correct=no`、`hint>=3`、`hint>=1`、`attempts>=2`、`fast-recall`、`clean-recall`。
-命中哪条不重要，重要的是**你没有参与选择**。
-
-## 评分派生规则（了解即可，不要手动干预）
-
-| 客观信号 | 派生结果 |
+| 场景 | 读哪份 |
 | --- | --- |
-| 答错，或提示层级 3（完全揭示） | again |
-| 提示层级 1–2，或尝试 ≥2 次 | hard |
-| 干净答对 | good |
-| 干净答对，且明显快于自己的历史中位数（需 ≥3 条历史） | easy |
+| 查时间、到期、掌握度、遗忘原因、下一步 | `references/scheduling-rules.md`、`references/algorithm.md`、`references/scoring-system.md` |
+| 出题、反馈、交错、迁移检验 | `references/quiz-rules.md`、`references/question-patterns.md`、`references/quiz-protocols.md` |
+| 记录观察、更新画像、处理冲突 | `references/profile-rules.md`、`references/memory-layers.md`、`references/memory-design.md` |
 
-两条设计意图值得记住：
+## 全局硬规则
 
-- **easy 需要速度基线**。没有历史就没有「快」，否则第一次作答就会被误判成轻松掌握。
-- **信心自评不参与评分**。它单独进 Brier 校准，用来回答「你以为自己会，实际会不会」。
+1. **时间/间隔/评分由工具给**：`learn-note srs now` 拿时间，`due` 看到期，`rate` 的输出决定下次；不自己加天数，不选 good/hard。
+2. **信心不进评分**：三档自评只进 Brier 校准；「高信心但答错」比错题本身更有价值。
+3. **评分派生**：答错或完全揭示→again；提示 1–2 或尝试≥2→hard；干净答对→good；干净且明显快于自己历史（≥3 条）→easy。
+4. **零提示出题**：题干不得含答案线索；不用是非题、选择题当首选；能自由回忆就不用填空，能填空就不用选择。
+5. **反馈三要素**：对错、完整正确答案、具体错在哪一步；针对推理路径，不针对人。
+6. **画像只记可观测行为**：能第三方核出来才记；单次观察不下结论，同类≥2 次由工具计数才升格；推翻时新增观察、不删旧观察。禁止学习风格、左右脑、人格、智力分类。
+7. 教师经验不进 `state/`；学生轨迹按引用键读，不复制、不回写。
 
-## 掌握度徽章
+## 关键阈值
 
-`mastery` 输出的徽章由最小 stability 分档，自下而上聚合到概念与模块：
+- 徽章按最小 stability 分档：unseen / <3 天 / 3–14 天 / 14–90 天 / ≥90 天；模块取最弱概念，不取平均。
+- 升格门槛：同一模式 ≥2 次；`promote` 与 `rebuild` 结果必须一致。
+- 轨迹信号：falseMastery、chronicLapses（≥3）、plateau、solidProgress、difficultyMismatch、timeOfDayEffect。
+- suggest 优先级：prerequisiteGaps → nextUp → interleaveTargets → crossTopicLinks。
 
-| 徽章 | stability | 含义 |
-| --- | --- | --- |
-| unseen | 无记录 | 还没复习过 |
-| weak | < 3 天 | 一次遗忘就会归零 |
-| fair | 3–14 天 | 撑得住一周 |
-| good | 14–90 天 | 基本稳定 |
-| mastered | ≥ 90 天 | 可以暂时放下 |
+## 命令索引
 
-模块的徽章取最弱的概念，不取平均——平均会把一个拖后腿的概念藏起来。
+按来源保留全部引用，供命令漂移校验与速查。重复项来自不同使用场景，不是笔误。
 
-## 轨迹信号怎么读
+### 调度与轨迹
+- `learn-note srs now`
+- `learn-note srs due`
+- `learn-note srs rate`
+- `learn-note srs mastery`
+- `learn-note srs trace`
+- `learn-note srs suggest`
+- `learn-note srs rebuild`
 
-`learn-note srs trace <主题>` 输出六类信号：
+### 检测
+- `learn-note srs rate`
 
-- **falseMastery**：刚答对又在短窗口内遗忘。说明当时是「认出来了」而不是「想起来了」。
-- **chronicLapses**：累计遗忘 ≥3 次。要么卡片太碎，要么这个概念缺前置。
-- **plateau**：连续成功但 stability 不涨。通常意味着题目重复度太高，该加变式。
-- **solidProgress**：复习 ≥3 次、stability ≥30、零遗忘。可以降低复习频率。
-- **difficultyMismatch**：难度高但从不遗忘。可能是难度被高估了，考虑合并卡片。
-- **timeOfDayEffect**：按早/午/晚会/深夜统计成功率。有差异就照着安排时段。
-
-## 下一步建议
-
-`learn-note srs suggest <主题>` 给四类建议，优先级从上到下：
-
-1. `prerequisiteGaps`：前置概念缺失或仍弱。**先补这个**，否则后面全是硬背。
-2. `nextUp`：前置已满足但自身未掌握。这是正常推进的候选。
-3. `interleaveTargets`：互为链接、都未掌握、名称相似的概念对。交错练，专门治混淆。
-4. `crossTopicLinks`：跨主题引用。提示这两个主题可以一起安排。
-
-## 常见误用
-
-- **只看 due 不看 overdue**：逾期卡片要先救，`audit` 里的 `overdue` 按逾期天数降序。
-- **用 mastery 平均值判断整体**：看 `summary` 的分档计数，分布比均值有信息量。
-- **反复重建**：`rebuild` 是修复手段（状态漂移时用），不是日常动作。
-- **跳过错题**：`correct=no` 的卡片仍在队列里，下次会再来；不要手动改状态绕过它。
-
-## 从日志恢复
-
-`state.json` 被误改、损坏或与日志不一致时：
-
-```bash
-learn-note srs rebuild <主题>
-```
-
-`reviews.jsonl` 是唯一事实来源，永不修改——这也是「派生数据不手改」这条纪律的来源。
-反过来，删了 `reviews.jsonl` 就真没救了，所以它只追加、不清理。
-
-## 参考文档
-
-正文只给结论，推导与参数在 `references/`。
-
-| 文件 | 内容 | 何时读 |
-| --- | --- | --- |
-| `references/algorithm.md` | FSRS-6 完整公式、21 参数表、状态迁移表 | 要解释「为什么是这天」、核对数值时 |
-| `references/scoring-system.md` | rating 派生、BKT、多套评分、Brier 校准 | 被问「分数怎么算的」、要调评分时 |
+### 画像
+- `learn-note memory context`
+- `learn-note memory context`
+- `learn-note memory observe`
+- `learn-note memory promote`
+- `learn-note memory rebuild`

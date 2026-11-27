@@ -1,7 +1,3 @@
----
-name: learn-note-profile
-description: "学习者画像：记录可观测行为、更新画像、据历史调整教法。当用户说「记住我的习惯」「你了解我吗」「我之前哪里卡住过」，或要把行为记进画像时触发。查遗忘原因用 srs；只记行为、不做类型分类。"
----
 
 # 学习者画像
 
@@ -100,5 +96,5 @@ learn-note memory rebuild            # 或直接由 L3 全量重建 L1+L2
 
 | 文件 | 内容 | 何时读 |
 | --- | --- | --- |
-| `references/memory-layers.md` | 三层记忆的数据流、signature 算法、升格规则 | 执行 `memory` 指令时 |
-| `references/memory-design.md` | 为什么分三层、四类来源门槛、护栏、评分与画像的分离 | 要改画像规则、或怀疑某条推断越界时 |
+| `memory-layers.md` | 三层记忆的数据流、signature 算法、升格规则 | 执行 `memory` 指令时 |
+| `memory-design.md` | 为什么分三层、四类来源门槛、护栏、评分与画像的分离 | 要改画像规则、或怀疑某条推断越界时 |
