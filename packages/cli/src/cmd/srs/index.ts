@@ -33,6 +33,7 @@ import type { TopicState } from '../../schema/state.ts';
 import { rateCommand, USAGE as RATE_USAGE, HELP as RATE_HELP } from './rate.ts';
 import { traceCommand, USAGE as TRACE_USAGE, HELP as TRACE_HELP } from './trace.ts';
 import { suggestCommand, USAGE as SUGGEST_USAGE, HELP as SUGGEST_HELP } from './suggest.ts';
+import { replayEvalCommand, USAGE as REPLAY_EVAL_USAGE, HELP as REPLAY_EVAL_HELP } from './replay-eval.ts';
 
 export const DESCRIPTION = '复习调度：到期、评分、掌握度与审计';
 
@@ -48,6 +49,7 @@ export const USAGE: Record<string, string> = {
   mastery: '<topic>  概念 / 模块掌握度汇总',
   trace: TRACE_USAGE['trace'] as string,
   suggest: SUGGEST_USAGE['suggest'] as string,
+  'replay-eval': REPLAY_EVAL_USAGE['replay-eval'] as string,
   rebuild: '<topic>  由 reviews 重放重建卡片动态字段',
   audit: '<topic>  回路审计（未复习 / 无卡概念 / 逾期 / 临时文件）',
 };
@@ -117,6 +119,7 @@ date 字段即调度所用的「今天」。`,
 completion 为模块内达到 good 及以上概念所占比例。`,
   trace: TRACE_HELP['trace'] as string,
   suggest: SUGGEST_HELP['suggest'] as string,
+  'replay-eval': REPLAY_EVAL_HELP['replay-eval'] as string,
   rebuild: `rebuild — 由 reviews 重放重建卡片的动态字段。
 
 按时间顺序重放 reviews.jsonl，重算 difficulty/stability/due/status/reps/lapses。
@@ -488,6 +491,7 @@ export default buildDomain({
     mastery: masteryCommand,
     trace: traceCommand,
     suggest: suggestCommand,
+    'replay-eval': replayEvalCommand,
     rebuild: rebuildCommand,
     audit: auditCommand,
   },

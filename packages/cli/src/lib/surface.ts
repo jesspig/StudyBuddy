@@ -23,6 +23,7 @@ export const COMMAND_SURFACE: Readonly<Record<string, readonly string[]>> = Obje
     'mastery',
     'trace',
     'suggest',
+    'replay-eval',
     'rebuild',
     'audit',
   ],
