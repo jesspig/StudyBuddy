@@ -75,3 +75,18 @@ description: "学习科学的证据判定：为教学与复习决策找依据，
 - 需要为某个设计决策辩护 → 指出它依赖哪条强证据；依赖类比就说清楚是类比。
 
 判定结果要能落到行动上。落到不了行动的判定，只是学术姿态。
+
+## 参考文档
+
+正文只给判定口径，证据本体在 `references/`。**按主题取用，不要全读。**
+
+| 文件 | 内容 | 何时读 |
+| --- | --- | --- |
+| `references/evidence-levels.md` | 四级证据速查与标注写法 | 每次下判断前 |
+| `references/evidence-registry.md` | 强证据清单 + **已否证清单**（硬约束） | 有人提出「新方法」时，先查这里 |
+| `references/neuroscience.md` | 神经科学证据 | 涉及睡眠、记忆机制时 |
+| `references/cognitive-psychology.md` | 认知心理学证据 | 涉及练习、迁移、元认知时 |
+| `references/machine-learning-view.md` | 机器学习视角的类比与边界 | 有人拿训练/推理类比人脑学习时 |
+| `references/scheduling-algorithms.md` | 调度算法比较（SM-2/FSRS/其它） | 讨论换调度算法时 |
+| `references/practice-methodology.md` | 实践方法论及其证据等级 | 设计学习流程时 |
+| `references/verification.md` | 核查方法论：三态、交叉验证、过度外推 | 核实一条具体断言时 |

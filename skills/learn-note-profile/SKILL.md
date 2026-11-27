@@ -16,9 +16,9 @@ description: "学习者画像的建立、维护与应用。当需要记录学习
 
 | 层 | 文件 | 上限 | 什么时候读 |
 | --- | --- | --- | --- |
-| L1 | `.memory/profile.md` | 30 行 | **每次会话都读** |
-| L2 | `.memory/profile/<领域>.md` | 100 行 | 进入某个领域时读 |
-| L3 | `.memory/observations.jsonl` | 无上限 | 需要原文时查 |
+| L1 | `state/profile.md` | 30 行 | **每次会话都读** |
+| L2 | `state/profile/<领域>.md` | 100 行 | 进入某个领域时读 |
+| L3 | `state/observations.jsonl` | 无上限 | 需要原文时查 |
 
 ```bash
 learn-note memory context                 # L1
@@ -95,3 +95,10 @@ learn-note memory rebuild            # 或直接由 L3 全量重建 L1+L2
 
 这些不是「不礼貌」，是**没有预测力**：它们不能帮你决定下一次该怎么教，
 只会在几个月后变成一句被当成事实的偏见。
+
+## 参考文档
+
+| 文件 | 内容 | 何时读 |
+| --- | --- | --- |
+| `references/memory-layers.md` | 三层记忆的数据流、signature 算法、升格规则 | 执行 `memory` 指令时 |
+| `references/memory-design.md` | 为什么分三层、四类来源门槛、护栏、评分与画像的分离 | 要改画像规则、或怀疑某条推断越界时 |

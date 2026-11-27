@@ -33,13 +33,26 @@ description: "learn-note 命令行工具的安装、探测、调用与排障。�
 
 ## 初始化工作区（每仓库一次）
 
+**先判断该不该初始化**：看工作区根有没有 `AGENTS.md`、`notes/`、`state/` 中的任一项。
+有任一项就说明「这已经是工作区」，**停止**，不要重复初始化。
+
+**再确认依赖齐了**（缺任何一项就别往下走）：
+
+| 缺什么 | 症状 | 处置 |
+| --- | --- | --- |
+| `learn-note` 命令不可用 | `command not found` | 走上面的探测与回退 |
+| 技能没装到技能目录 | 模型不知道有这个技能 | 复制 `skills/` 下 9 个目录 |
+| **只装了技能、没装二进制** | 技能在，但所有命令都失败 | 这是最常见的错误，先装工具再谈技能 |
+
 ```bash
-learn-note init create          # 写 AGENTS.md、.gitignore、notes/ 与 .memory/ 骨架
+learn-note init create          # 写 AGENTS.md、.gitignore、notes/ 与 state/ 骨架
 learn-note init verify          # 自检布局与可写性
 ```
 
 `init create` 幂等：已存在的文件不会被覆盖，除非显式 `--force`。
 如果用户的目录里已有自己的 AGENTS.md，不要加 `--force`——先看差异再决定。
+
+初始化完成后报告三件事：版本号、数据目录位置、接下来能用的三条指令。不要只说「初始化成功」。
 
 ## 命令面速查
 
@@ -51,7 +64,7 @@ learn-note schema          # 数据结构 JSON Schema
 learn-note doctor          # 版本、可写性、模板完整性、孤立引用
 ```
 
-八个域的形状：
+九个域的形状：
 
 | 域 | 管什么 |
 | --- | --- |
@@ -63,6 +76,7 @@ learn-note doctor          # 版本、可写性、模板完整性、孤立引用
 | `memory` | 学习者画像的观察、提升、压缩、重建 |
 | `source` | 来源登记与核实状态 |
 | `lint` | 技能文档引用的命令是否真实存在 |
+| `evolve` | 教师侧教学观测（append-only）、经验重建、开场上下文；**不写 `state/`** |
 
 ## 常用参数
 
@@ -79,19 +93,20 @@ learn-note doctor          # 版本、可写性、模板完整性、孤立引用
 ├── notes/               知识资产：笔记与索引，人读
 │   ├── index.md         派生文件，由 kb reindex 重建
 │   └── <主题>/*.md
-└── .memory/             机器状态，模型不手改
+└── state/             机器状态，模型不手改
     ├── profile.md       L1 常驻画像
     ├── profile/<域>.md  L2 分片
     ├── observations.jsonl  L3 事实层，append-only
     ├── sources.jsonl    来源库
-    └── topics/<主题>/          # 完整路径 .memory/topics/<主题>/
-        ├── state.json   卡片与结构（派生，可重建）
+    └── topics/<主题>/          # 完整路径 state/topics/<主题>/
+        ├── state.json   卡片定义/结构（不可重建）+ 动态状态（可重建）
         ├── reviews.jsonl 复习记录（事实，append-only）
         └── sessions.log.jsonl
 ```
 
 判断一个文件该不该手改，看它是不是「可由日志重建」：
-`state.json` 与 `index.md` 可以重建，手改会在下次重建时被抹掉；
+`index.md` 可整体重建，`state.json` 只重建动态字段（卡片定义不可重建）；两者都不许手改，
+手改会在下次重建时被抹掉；
 `observations.jsonl` 与 `reviews.jsonl` 是事实层，只追加、不修改。
 
 ## 排障顺序
@@ -100,3 +115,9 @@ learn-note doctor          # 版本、可写性、模板完整性、孤立引用
 2. 看退出码，按上表分类。
 3. 参数问题用 `--help` 确认签名：`learn-note srs rate --help`。
 4. 数据问题看具体文件：错误信息里会带路径，读那一个文件，不要全局搜索。
+
+## 参考文档
+
+| 文件 | 内容 | 何时读 |
+| --- | --- | --- |
+| `references/commands.md` | 全部指令的分组速查与典型用法 | 忘记某条指令的参数时 |

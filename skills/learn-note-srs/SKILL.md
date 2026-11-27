@@ -89,3 +89,23 @@ learn-note srs mastery <主题>
 - **用 mastery 平均值判断整体**：看 `summary` 的分档计数，分布比均值有信息量。
 - **反复重建**：`rebuild` 是修复手段（状态漂移时用），不是日常动作。
 - **跳过错题**：`correct=no` 的卡片仍在队列里，下次会再来；不要手动改状态绕过它。
+
+## 从日志恢复
+
+`state.json` 被误改、损坏或与日志不一致时：
+
+```bash
+learn-note srs rebuild <主题>
+```
+
+`reviews.jsonl` 是唯一事实来源，永不修改——这也是「派生数据不手改」这条纪律的来源。
+反过来，删了 `reviews.jsonl` 就真没救了，所以它只追加、不清理。
+
+## 参考文档
+
+正文只给结论，推导与参数在 `references/`。
+
+| 文件 | 内容 | 何时读 |
+| --- | --- | --- |
+| `references/algorithm.md` | FSRS-6 完整公式、21 参数表、状态迁移表 | 要解释「为什么是这天」、核对数值时 |
+| `references/scoring-system.md` | rating 派生、BKT、多套评分、Brier 校准 | 被问「分数怎么算的」、要调评分时 |

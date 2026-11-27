@@ -17,9 +17,9 @@ learn-note migrate [--dry-run]    # 数据模型 v1 → v2
 ## init
 
 ```
-init create [--force]     # 写 AGENTS.md / .gitignore / notes / .memory
+init create [--force]     # 写 AGENTS.md / .gitignore / notes / state
 init verify               # 自检布局与可写性
-init migrate              # 旧目录结构迁移：把根目录的 topic 目录移入 .memory/
+init migrate              # 旧目录结构迁移：把根目录的 topic 目录移入 state/
 ```
 
 ## srs
@@ -95,6 +95,17 @@ source list [--summary]
 ```
 lint skills [--dir skills]
 ```
+
+## evolve
+
+```
+evolve log --topic <slug> --strategy <讲法> --accept <信号> --note "..." [--session-id X] [--card Y]
+evolve context
+evolve rebuild
+```
+
+教师侧事实层只经此域写入，**不碰 `state/`**；体验层信号不进评分。
+见 `skills/learn-note-evolve/` 与 `docs/decisions/0002-teaching-experience-layer.md`。
 
 ## 全局参数
 

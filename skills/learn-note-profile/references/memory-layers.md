@@ -3,11 +3,11 @@
 ## 结构
 
 ```
-L3  .memory/observations.jsonl   事实层，append-only，永不修改
+L3  state/observations.jsonl   事实层，append-only，永不修改
      ↓ 按 (domain, signature) 聚合，count ≥ 2
-L2  .memory/profile/<领域>.md     分片，每片 ≤ 100 行
+L2  state/profile/<领域>.md     分片，每片 ≤ 100 行
      ↓ 挑稳定特征 + 领域索引
-L1  .memory/profile.md            常驻，≤ 30 行
+L1  state/profile.md            常驻，≤ 30 行
 ```
 
 单向派生：L1、L2 都能由 L3 完整重建。因此手改 L1/L2 没有意义——下次重建就没了。
