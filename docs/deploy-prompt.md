@@ -14,16 +14,17 @@
    安装后执行 learn-note --version 确认可用。
    如果 npm 全局安装失败，改用 bun add -g learn-note；两者都失败就停下并告诉我完整报错。
 
-3. 安装技能册：把本仓库 skills/ 下的 8 个目录复制到你读取技能的目录
+3. 安装技能册：把本仓库 skills/ 下的 9 个目录复制到你读取技能的目录
    （通常是 ~/.claude/skills/ 或项目内的 skills/，以你所在工具的规定为准）。
-   复制后确认这 8 个名字都在：learn-note、learn-note-cli、learn-note-quiz、
-   learn-note-srs、learn-note-notes、learn-note-profile、learn-note-science、learn-note-research。
+   复制后确认这 9 个名字都在：learn-note、learn-note-cli、learn-note-quiz、
+   learn-note-srs、learn-note-notes、learn-note-profile、learn-note-science、learn-note-research、
+   learn-note-evolve。
 
 4. 初始化当前目录：learn-note init create
    然后运行 learn-note init verify 与 learn-note doctor，把两份输出原样贴给我。
 
 5. 自检三项：
-   learn-note capabilities   # 应当列出 8 个域
+   learn-note capabilities   # 应当列出 9 个域
    learn-note schema         # 应当输出 5 类数据结构
    learn-note query notes    # 空库应返回 0 项而不是报错
 
@@ -31,7 +32,7 @@
    （建议从「我今天该复习什么」开始）。
 
 禁止事项：
-- 不要手动创建 .memory/ 或 notes/ 下的任何文件，交给 init create。
+- 不要手动创建 state/ 或 notes/ 下的任何文件，交给 init create。
 - 不要改 AGENTS.md，它是工具生成的约束文件。
 - 不要用「手动算日期」的方式替代工具调用。
 ```
