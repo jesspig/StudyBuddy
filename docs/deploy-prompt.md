@@ -14,11 +14,10 @@
    安装后执行 learn-note --version 确认可用。
    如果 npm 全局安装失败，改用 bun add -g learn-note；两者都失败就停下并告诉我完整报错。
 
-3. 安装技能册：把本仓库 skills/ 下的 9 个目录复制到你读取技能的目录
+3. 安装技能册：把本仓库 skills/ 下的 4 个目录复制到你读取技能的目录
    （通常是 ~/.claude/skills/ 或项目内的 skills/，以你所在工具的规定为准）。
-   复制后确认这 9 个名字都在：learn-note、learn-note-cli、learn-note-quiz、
-   learn-note-srs、learn-note-notes、learn-note-profile、learn-note-science、learn-note-research、
-   learn-note-evolve。
+   复制后确认这 4 个名字都在：learn-note、learn-note-srs、
+   learn-note-notes、learn-note-evolve。
 
 4. 初始化当前目录：learn-note init create
    然后运行 learn-note init verify 与 learn-note doctor，把两份输出原样贴给我。

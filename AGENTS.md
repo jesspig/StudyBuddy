@@ -87,11 +87,8 @@
 
 ## 技能清单
 
-会话开场与教学编排用 `learn-note`；工具调用与排障用 `learn-note-cli`；
-出题与检测用 `learn-note-quiz`；调度与轨迹用 `learn-note-srs`；
-笔记沉淀用 `learn-note-notes`；画像维护用 `learn-note-profile`；
-证据判定用 `learn-note-science`；研究与查证用 `learn-note-research`；
-教师自我进化用 `learn-note-evolve`。
+会话编排与工具排障用 `learn-note`；调度、检测与画像用 `learn-note-srs`；
+笔记沉淀、研究与证据判定用 `learn-note-notes`；教师自我进化用 `learn-note-evolve`。
 
 ## 命令
 

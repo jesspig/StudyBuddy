@@ -7,7 +7,7 @@
 | 部分 | 是什么 | 解决什么 |
 | --- | --- | --- |
 | **命令行工具** | 单文件二进制，零运行时依赖 | 时间、间隔、评分、索引、画像派生、查询 |
-| **技能册** | 8 个 Agent Skill | 教学编排、出题、笔记、画像、证据判定、研究 |
+| **技能册** | 4 个 Agent Skill | 会话编排与工具、调度检测画像、知识查证、教师进化 |
 
 设计上的核心取舍只有一条：**模型不碰数字，工具不碰判断**。
 自己算的间隔一定会漂，自己写的状态一定会和日志打架。
@@ -28,11 +28,10 @@
    安装后执行 learn-note --version 确认可用。
    如果 npm 全局安装失败，改用 bun add -g learn-note；两者都失败就停下并告诉我完整报错。
 
-3. 安装技能册：把本仓库 skills/ 下的 9 个目录复制到你读取技能的目录
+3. 安装技能册：把本仓库 skills/ 下的 4 个目录复制到你读取技能的目录
    （通常是 ~/.claude/skills/ 或项目内的 skills/，以你所在工具的规定为准）。
-   复制后确认这 9 个名字都在：learn-note、learn-note-cli、learn-note-quiz、
-   learn-note-srs、learn-note-notes、learn-note-profile、learn-note-science、learn-note-research、
-   learn-note-evolve。
+   复制后确认这 4 个名字都在：learn-note、learn-note-srs、
+   learn-note-notes、learn-note-evolve。
 
 4. 初始化当前目录：learn-note init create
    然后运行 learn-note init verify 与 learn-note doctor，把两份输出原样贴给我。
@@ -59,7 +58,7 @@
 # 1. 安装命令行工具
 npm install -g learn-note
 
-# 2. 安装技能册：把 skills/ 下的 9 个目录复制到你所用工具的技能目录
+# 2. 安装技能册：把 skills/ 下的 4 个目录复制到你所用工具的技能目录
 cp -r skills/* ~/.claude/skills/
 
 # 3. 初始化工作区
@@ -78,15 +77,10 @@ learn-note capabilities
 
 | 你说 | 触发的技能 | 会发生什么 |
 | --- | --- | --- |
-| 「教我 X」「我想学 X」 | `learn-note` | 查时间与到期 → 读画像 → 立使命 → 前测 → 拆解 → 讲解 |
-| 「考考我」「检查我记住了吗」 | `learn-note-quiz` | 零提示出题、交错练习、反馈与客观信号记录 |
-| 「我今天该复习什么」 | `learn-note-srs` | 按召回概率排出到期队列，先救快忘的 |
-| 「记一下这个」「整理成笔记」 | `learn-note-notes` | 原子化、标准链接、来源标注、元数据规范化 |
-| 「记住我的习惯」「我老是在哪卡住」 | `learn-note-profile` | 从可观测行为更新三层画像 |
-| 「这样学科学吗」「这说法靠谱吗」 | `learn-note-science` | 给说法定证据等级，区分实证与类比 |
-| 「帮我查一下」「做个调研」 | `learn-note-research` | 立题 → 检索 → 留痕 → 综合 → 验证 → 产出 |
+| 「教我 X」「装不上」「命令报错」 | `learn-note` | 查时间与到期 → 读画像 → 立使命 → 前测 → 拆解 → 讲解；或按退出码排障 |
+| 「我今天该复习什么」「考考我」「记住我的习惯」 | `learn-note-srs` | 排到期队列、零提示出题与反馈、从可观测行为更新三层画像 |
+| 「记一下这个」「做个调研」「这样学科学吗」 | `learn-note-notes` | 原子化笔记、立题/检索/留痕/验证、证据定级与来源标注 |
 | 「这次讲法他接受吗」「教师怎么进化」 | `learn-note-evolve` | 记录教学观测、重建条件化经验，只产出候选供人审 |
-| 「装不上」「命令报错」 | `learn-note-cli` | 按退出码分类排障，探测运行器并回退 |
 
 技能之间不互相点名：每个技能靠自己的触发条件被选中，靠行为描述协作。
 
@@ -103,7 +97,7 @@ learn-note doctor          # 版本、可写性、模板完整性、孤立引用
 九个域：`init`（工作区）、`srs`（调度）、`kb`（笔记）、`query`（查询）、
 `score`（评分）、`memory`（画像）、`source`（来源）、`lint`（一致性）、`evolve`（教师自我进化）。
 
-完整命令表见 [`skills/learn-note-cli/references/commands.md`](skills/learn-note-cli/references/commands.md)。
+完整命令表见 [`skills/learn-note/references/commands.md`](skills/learn-note/references/commands.md)。
 
 ## 数据在哪里
 
@@ -131,9 +125,9 @@ learn-note doctor          # 版本、可写性、模板完整性、孤立引用
 | 这套系统为什么这么设计、四层架构、数据一致性 | [`skills/learn-note/references/system-design.md`](skills/learn-note/references/system-design.md) |
 | 学习阶段怎么切、为什么不按「学习方法」建技能 | [`skills/learn-note/references/learning-model.md`](skills/learn-note/references/learning-model.md) |
 | 分数怎么算、BKT、多套评分与校准 | [`skills/learn-note-srs/references/scoring-system.md`](skills/learn-note-srs/references/scoring-system.md) |
-| 三层记忆、升格门槛、评分与画像为什么必须分离 | [`skills/learn-note-profile/references/memory-design.md`](skills/learn-note-profile/references/memory-design.md) |
+| 三层记忆、升格门槛、评分与画像为什么必须分离 | [`skills/learn-note-srs/references/memory-design.md`](skills/learn-note-srs/references/memory-design.md) |
 | 笔记格式与写入边界 | [`skills/learn-note-notes/references/kf.md`](skills/learn-note-notes/references/kf.md)、[`conventions.md`](skills/learn-note-notes/references/conventions.md) |
-| 研究依据与**已否证清单** | [`skills/learn-note-science/references/evidence-registry.md`](skills/learn-note-science/references/evidence-registry.md) |
+| 研究依据与**已否证清单** | [`skills/learn-note-notes/references/evidence-registry.md`](skills/learn-note-notes/references/evidence-registry.md) |
 
 早期的 `.agents/`（脚本 + 9 个技能 + 设计档案）已全部迁出并删除。需要对照旧实现时从 commit `0143965` 取回：
 

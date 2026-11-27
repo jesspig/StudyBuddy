@@ -60,7 +60,7 @@ R(t,S) = (1 + FACTOR·t/S)^DECAY             # 幂律遗忘曲线
 I(r,S) = (S/FACTOR)·(r^(1/DECAY) - 1)       # 按目标保持率反解间隔
 ```
 
-完整推导、21 参数表、状态迁移表与同日复习公式见调度技能的 `references/algorithm.md`。
+完整推导、21 参数表、状态迁移表与同日复习公式见 `skills/learn-note-srs/references/algorithm.md`。
 
 ### 用户直觉的对应
 
@@ -73,7 +73,7 @@ I(r,S) = (S/FACTOR)·(r^(1/DECAY) - 1)       # 按目标保持率反解间隔
 
 主观信心是**主观量**。若让它参与打分，就会出现「信心高就高分、信心低就低分」的污染，而这个污染是不可见的——它看起来像「模型很懂我」。
 
-做法是把三层分开：调度用客观信号派生 rating，评估全部程序化计算，信心只进校准层衡量「你准不准」。细节见调度技能的 `references/scoring-system.md`。
+做法是把三层分开：调度用客观信号派生 rating，评估全部程序化计算，信心只进校准层衡量「你准不准」。细节见 `skills/learn-note-srs/references/scoring-system.md`。
 
 ## 五、关于睡眠与复习时机
 

@@ -163,10 +163,10 @@ learn-note doctor           # 环境与完整性体检
 | --- | --- | --- |
 | 目标、边界、两条回路、四层架构、数据一致性 | 本文件 | 想弄清「这套系统到底做什么」、要改结构时 |
 | 学习阶段切分、为什么不按方法建技能、调度选择 | `references/learning-model.md` | 改动教学/复习逻辑前 |
-| 评分体系、BKT、多套评分、校准 | 调度技能的 `references/scoring-system.md` | 改动评分逻辑前 |
-| 三层记忆、升格管道、画像如何反哺教学 | 画像技能的 `references/memory-design.md` | 改动画像逻辑前 |
-| 工具中立、命名、正文/信封边界、串行规则 | 笔记技能的 `references/conventions.md` | 写文件、写笔记前 |
-| 研究依据与**已否证清单** | 证据判定技能的 `references/evidence-registry.md` | 有人提出新方法、要不要采纳时 |
+| 评分体系、BKT、多套评分、校准 | `skills/learn-note-srs/references/scoring-system.md` | 改动评分逻辑前 |
+| 三层记忆、升格管道、画像如何反哺教学 | `skills/learn-note-srs/references/memory-design.md` | 改动画像逻辑前 |
+| 工具中立、命名、正文/信封边界、串行规则 | `skills/learn-note-notes/references/conventions.md` | 写文件、写笔记前 |
+| 研究依据与**已否证清单** | `skills/learn-note-notes/references/evidence-registry.md` | 有人提出新方法、要不要采纳时 |
 
 三条使用规则：
 
