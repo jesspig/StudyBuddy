@@ -1,7 +1,3 @@
----
-name: learn-note-science
-description: "学习科学证据判定：给说法定级，区分实证、模型、类比与争议。当用户问「这样学有效吗」「有依据吗」，或遇到「听音乐提高记忆」「左右脑分工」等说法时触发。每条结论标注等级；来源查证与文献检索归 research。"
----
 
 # 学习科学：证据判定
 
@@ -78,15 +74,15 @@ description: "学习科学证据判定：给说法定级，区分实证、模型
 
 ## 参考文档
 
-正文只给判定口径，证据本体在 `references/`。**按主题取用，不要全读。**
+正文只给判定口径，证据本体在本目录的参考文件。**按主题取用，不要全读。**
 
 | 文件 | 内容 | 何时读 |
 | --- | --- | --- |
-| `references/evidence-levels.md` | 四级证据速查与标注写法 | 每次下判断前 |
-| `references/evidence-registry.md` | 强证据清单 + **已否证清单**（硬约束） | 有人提出「新方法」时，先查这里 |
-| `references/neuroscience.md` | 神经科学证据 | 涉及睡眠、记忆机制时 |
-| `references/cognitive-psychology.md` | 认知心理学证据 | 涉及练习、迁移、元认知时 |
-| `references/machine-learning-view.md` | 机器学习视角的类比与边界 | 有人拿训练/推理类比人脑学习时 |
-| `references/scheduling-algorithms.md` | 调度算法比较（SM-2/FSRS/其它） | 讨论换调度算法时 |
-| `references/practice-methodology.md` | 实践方法论及其证据等级 | 设计学习流程时 |
-| `references/verification.md` | 核查方法论：三态、交叉验证、过度外推 | 核实一条具体断言时 |
+| `evidence-levels.md` | 四级证据速查与标注写法 | 每次下判断前 |
+| `evidence-registry.md` | 强证据清单 + **已否证清单**（硬约束） | 有人提出「新方法」时，先查这里 |
+| `neuroscience.md` | 神经科学证据 | 涉及睡眠、记忆机制时 |
+| `cognitive-psychology.md` | 认知心理学证据 | 涉及练习、迁移、元认知时 |
+| `machine-learning-view.md` | 机器学习视角的类比与边界 | 有人拿训练/推理类比人脑学习时 |
+| `scheduling-algorithms.md` | 调度算法比较（SM-2/FSRS/其它） | 讨论换调度算法时 |
+| `practice-methodology.md` | 实践方法论及其证据等级 | 设计学习流程时 |
+| `verification.md` | 核查方法论：三态、交叉验证、过度外推 | 核实一条具体断言时 |

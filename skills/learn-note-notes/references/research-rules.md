@@ -1,7 +1,3 @@
----
-name: learn-note-research
-description: "研究编排与事实查证：立题、检索、留痕、综合、验证、产出。当要做文献综述、技术选型、架构决策、踩坑排查、政策梳理，或要建 brief、登记来源、留存原始材料时触发。学术溯源、技术实测、探索印证分开；笔记沉淀归 notes。"
----
 
 # 研究与查证
 
@@ -105,7 +101,7 @@ learn-note source list      # 顺便看哪些断言还标着【未核实】
 
 | 文件 | 内容 | 何时读 |
 | --- | --- | --- |
-| `references/source-quality.md` | A–F 分级执行手册、数据库选择、撤稿与掠夺性期刊识别 | 每次检索与登记来源时 |
-| `references/fact-discipline.md` | 检索顺序、查证边界、三态标注、禁止句式、来源落盘 | 要判断「这条要不要查、怎么标」时 |
-| `references/academic.md` | 学术文献检索与综述流程 | 做学术类调研时 |
-| `references/technical.md` | 技术资料检索、版本与实测核对 | 做技术选型或查 API 行为时 |
+| `source-quality.md` | A–F 分级执行手册、数据库选择、撤稿与掠夺性期刊识别 | 每次检索与登记来源时 |
+| `fact-discipline.md` | 检索顺序、查证边界、三态标注、禁止句式、来源落盘 | 要判断「这条要不要查、怎么标」时 |
+| `academic.md` | 学术文献检索与综述流程 | 做学术类调研时 |
+| `technical.md` | 技术资料检索、版本与实测核对 | 做技术选型或查 API 行为时 |
