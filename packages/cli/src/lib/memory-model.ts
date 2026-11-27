@@ -6,7 +6,7 @@ import { MEMORY_DIR, OBSERVATIONS_FILE, observationsFile, profileFile, profileSl
 const OBSERVATIONS_REL = `${MEMORY_DIR}/${OBSERVATIONS_FILE}`;
 
 /**
- * 学习者画像的三层记忆（规格来源：`.agents/design/05-memory.md`）。
+ * 学习者画像的三层记忆（规格来源：画像技能的 `references/memory-design.md`）。
  *
  * L1 `profile.md`    常驻摘要，硬上限 30 行——它每次都要进上下文，超了就是净负担。
  * L2 `profile/<域>.md` 分片，每片 100 行，按域按需加载。

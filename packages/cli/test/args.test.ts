@@ -2,7 +2,6 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 /**
  * 严格参数校验（AC-05 / FR-08）。
@@ -12,7 +11,7 @@ import { fileURLToPath } from 'node:url';
  * 对调用方等于没说话——它不知道是该改拼写还是该换值。
  */
 
-const CLI = fileURLToPath(new URL('../src/main.ts', import.meta.url));
+const CLI = path.join(import.meta.dir, '../src/main.ts');
 const workspaces: string[] = [];
 
 function tempWorkspace(): string {

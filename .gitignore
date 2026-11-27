@@ -4,6 +4,11 @@ dist/
 *.tsbuildinfo
 coverage/
 
+# 交叉编译运行时缓存：bun build --compile 拉取的目标平台二进制
+# 单平台 60–76 MB，四平台约 200 MB，可重新下载，绝不入库
+.bun-cache/
+.bun/
+
 # 本地环境与密钥
 .env
 .env.*
@@ -19,14 +24,42 @@ Thumbs.db
 *.log
 .tmp-*
 
-# 本地学习数据：测试或自用时由 learn-note init 生成，不入库
-notes/
+# ── 个人学习数据：本仓库是公开仓库，一律不入库 ──────────────────────────
+#
+# 取舍与理由：仓库的职责是分发「方法」（skills/ + 代码 + 文档）；
+# 学习者的「知识」（notes/ 正文）、「过程」（reviews / sessions 日志）、
+# 「理解」（画像）属于个人数据，推到公开远端即不可逆泄露 —— git 历史删不干净。
+#
+# 这与「能由日志重建的都不许手改」不冲突：那条纪律约束的是**手改**，不是**入库**。
+# 派生层与事实层现在一律留在本地，换设备时用 `learn-note --workspace`
+# 指向同步目录或私有备份来迁移，而不是靠这个公开仓库。
+#
+# 唯一例外是 state/sources.jsonl：只记公开文献的出处，不含个人行为，
+# 纳入版本控制便于复现研究链条。
+#
+# state/ 归 learn-note 独有，不与 agent 宿主的记忆目录共用；物理名不带点前缀、
+# 也不叫 memory，就是为了避开那个约定。改名须同步 lib/paths.ts 的 MEMORY_DIR、
+# AGENTS.md 模板与命令行技能里的布局说明。
+#
+# 注意 state/topics/*/state.json 虽是混合体（卡片题目与答案不可重建），
+# 但题目答案本身就等于「你在学什么」，同属个人数据，故整目录排除。
+# 规则统一用前导斜杠锚定仓库根，避免误伤 skills/ 下同名目录。
+/notes/
+/state/observations.jsonl
+/state/profile.md
+/state/profile/
+/state/topics/
+/state/**/.lock
+!/state/sources.jsonl
+
+# agent 宿主自有的记忆目录：不属于本项目，永不入库
+# （learn-note 的数据根已迁至 state/，不再与宿主共用同一路径）
 .memory/
 
 # 规划工作区的证据与归档：体积大且可重跑，不入库
 .handoff/
 
-# Git 工作树容器：由 plan-executor 创建，内容随分支走，不入库
+# Git 工作树容器：目录当前不存在，保留规则以免下次 worktree add 污染 status
 .worktrees/
 
 # 数据迁移备份：由 learn-note migrate 生成，本地保留即可

@@ -4,8 +4,9 @@
  * 公式与 21 个参数的顺序严格沿用 FSRS-6 参考实现（open-spaced-repetition / py-fsrs），
  * 不做任何「顺手优化」：这一层是等价基线，任何数值改动都必须单独论证。
  *
- * 迁移纪律（T-02 风险项）：本文件从 `.agents/scripts/lib/fsrs.mjs` 逐行移植，
- * 变量顺序、幂运算结合方式都保持不变，因为浮点结果对运算顺序敏感。
+ * 迁移纪律：本文件从旧 Node 实现逐行移植，变量顺序、幂运算结合方式都保持不变，
+ * 因为浮点结果对运算顺序敏感。旧实现已随 `.agents/` 删除，
+ * 需要对照时从 commit `0143965` 取回（`git show 0143965:.agents/scripts/lib/fsrs.mjs`）。
  */
 
 export const DEFAULT_PARAMS: readonly number[] = [

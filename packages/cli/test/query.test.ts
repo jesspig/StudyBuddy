@@ -2,7 +2,6 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 /**
  * 查询与自描述（T-04）。
@@ -13,7 +12,7 @@ import { fileURLToPath } from 'node:url';
  * 2. NFR-03 要求默认输出克制。用行数上限断言，而不是靠肉眼。
  */
 
-const CLI = fileURLToPath(new URL('../src/main.ts', import.meta.url));
+const CLI = path.join(import.meta.dir, '../src/main.ts');
 const workspaces: string[] = [];
 
 function tempWorkspace(prefix: string): string {
@@ -157,15 +156,15 @@ describe('query concepts', () => {
 });
 
 describe('自描述', () => {
-  test('capabilities 列出 8 域 39 条指令且带用法', () => {
+  test('capabilities 列出 9 域 43 条指令且带用法', () => {
     const ws = tempWorkspace('caps');
     const result = ok<{ domains: Array<{ domain: string; commands: Array<{ command: string; usage: string }> }> }>(
       ws,
       ['capabilities'],
     );
-    expect(result.domains.length).toBe(8);
+    expect(result.domains.length).toBe(9);
     const total = result.domains.reduce((sum, domain) => sum + domain.commands.length, 0);
-    expect(total).toBe(40);
+    expect(total).toBe(43);
     expect(result.domains.every((domain) => domain.commands.every((item) => item.command.length > 0))).toBe(true);
   });
 
@@ -178,7 +177,7 @@ describe('自描述', () => {
     expect(Object.keys(result.schemas).sort()).toEqual([
       'NoteFrontmatter', 'Observation', 'Review', 'Session', 'TopicState',
     ]);
-    expect(Object.keys(result.commandSurface).length).toBe(8);
+    expect(Object.keys(result.commandSurface).length).toBe(9);
   });
 
   test('doctor 在空工作区报告缺失项但不崩溃', () => {

@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { CliError, EXIT } from './exit.ts';
 import { isSlug } from './util.ts';
 import { stateFile, topicsRoot } from './paths.ts';
@@ -15,6 +14,7 @@ import { stateFile, topicsRoot } from './paths.ts';
 export function atomicWrite(file: string, data: string): void {
   const dir = path.dirname(file);
   fs.mkdirSync(dir, { recursive: true });
+  // 临时文件名用 Web Crypto 的随机 UUID（Bun 全局提供），不引 node:crypto。
   const tmp = path.join(dir, `.tmp-${crypto.randomUUID()}`);
   try {
     fs.writeFileSync(tmp, data, 'utf8');

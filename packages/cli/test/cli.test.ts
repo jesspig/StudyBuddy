@@ -2,7 +2,6 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 /**
  * CLI 级断言迁移（对应旧 run.mjs 的 18 项）。
@@ -11,7 +10,7 @@ import { fileURLToPath } from 'node:url';
  * `--json` 才给全量），断言本身逐条保持原样。这样「等价」才有可比性。
  */
 
-const CLI = fileURLToPath(new URL('../src/main.ts', import.meta.url));
+const CLI = path.join(import.meta.dir, '../src/main.ts');
 
 interface Result {
   code: number | null;
@@ -108,7 +107,7 @@ describe('主题生命周期', () => {
     ok(ws, ['srs', 'trace', 'http-status']);
     ok(ws, ['srs', 'suggest', 'http-status']);
 
-    const statePath = path.join(ws, '.memory', 'topics', 'http-status', 'state.json');
+    const statePath = path.join(ws, 'state', 'topics', 'http-status', 'state.json');
     const dynamic = (card: Record<string, unknown>) => ({
       difficulty: card['difficulty'],
       stability: card['stability'],
@@ -139,7 +138,7 @@ describe('主题生命周期', () => {
     for (let i = 0; i < 25; i += 1) {
       ok(ws, ['srs', 'add-card', 'atomic-topic', '--concept', 'c-1', '--q', `q${i}`, '--a', `a${i}`]);
     }
-    const dir = path.join(ws, '.memory', 'topics', 'atomic-topic');
+    const dir = path.join(ws, 'state', 'topics', 'atomic-topic');
     const state = JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf8')) as { cards: object };
     expect(Object.keys(state.cards).length).toBe(25);
     for (const line of fs.readFileSync(path.join(dir, 'sessions.log.jsonl'), 'utf8').split('\n').filter(Boolean)) {
@@ -151,7 +150,7 @@ describe('主题生命周期', () => {
   test('atomicWrite removes its temp file when the rename fails', () => {
     const ws = tempWorkspace('tmpclean');
     ok(ws, ['srs', 'init', 'tmp-clean', '--name', 'T']);
-    const dir = path.join(ws, '.memory', 'topics', 'tmp-clean');
+    const dir = path.join(ws, 'state', 'topics', 'tmp-clean');
     fs.rmSync(path.join(dir, 'outline.md'));
     fs.mkdirSync(path.join(dir, 'outline.md'));
     fails(ws, ['srs', 'add-module', 'tmp-clean', '--id', 'm-1', '--name', 'M']);
@@ -205,7 +204,7 @@ describe('审计', () => {
     ok(ws, ['srs', 'add-card', 'audit-c', '--concept', 'c-1', '--q', 'q', '--a', 'a']);
     ok(ws, ['srs', 'rate', 'audit-c', 'k-0001', '--correct', 'yes', '--confidence', 'high']);
 
-    const statePath = path.join(ws, '.memory', 'topics', 'audit-c', 'state.json');
+    const statePath = path.join(ws, 'state', 'topics', 'audit-c', 'state.json');
     const state = JSON.parse(fs.readFileSync(statePath, 'utf8')) as {
       cards: Record<string, { due: string; lastReview: string }>;
     };
@@ -232,7 +231,7 @@ describe('审计', () => {
   test('reports stray temp files', () => {
     const ws = tempWorkspace('audit5');
     ok(ws, ['srs', 'init', 'audit-d', '--name', 'D']);
-    const dir = path.join(ws, '.memory', 'topics', 'audit-d');
+    const dir = path.join(ws, 'state', 'topics', 'audit-d');
     fs.writeFileSync(path.join(dir, '.tmp-deadbeef'), '{}');
     const audit = ok<{ summary: Record<string, number>; strayTempFiles: string[] }>(ws, ['srs', 'audit', 'audit-d']);
     expect(audit.summary['strayTempFiles']).toBe(1);
@@ -315,12 +314,12 @@ describe('学习者画像', () => {
     expect(result.promoted[0]?.count).toBe(2);
     expect((result.promoted[0]?.firstSeen as string) <= (result.promoted[0]?.lastSeen as string)).toBe(true);
 
-    const l2 = fs.readFileSync(path.join(ws, '.memory', 'profile', 'math.md'), 'utf8');
+    const l2 = fs.readFileSync(path.join(ws, 'state', 'profile', 'math.md'), 'utf8');
     expect(l2).toContain(text);
     expect(l2).toContain('[观察 2 次]');
     expect(l2).toContain('reviews k-0002 x2');
 
-    const l3 = fs.readFileSync(path.join(ws, '.memory', 'observations.jsonl'), 'utf8').split('\n').filter(Boolean);
+    const l3 = fs.readFileSync(path.join(ws, 'state', 'observations.jsonl'), 'utf8').split('\n').filter(Boolean);
     expect(l3.length).toBe(2);
   });
 
@@ -330,7 +329,7 @@ describe('学习者画像', () => {
     const result = ok<{ promoted: unknown[]; written: unknown[] }>(ws, ['memory', 'promote']);
     expect(result.promoted.length).toBe(0);
     expect(result.written.length).toBe(0);
-    expect(fs.existsSync(path.join(ws, '.memory', 'profile', 'math.md'))).toBe(false);
+    expect(fs.existsSync(path.join(ws, 'state', 'profile', 'math.md'))).toBe(false);
   });
 
   test('context returns the full L1 and the requested L2 slice', () => {
@@ -341,13 +340,13 @@ describe('学习者画像', () => {
     ok(ws, ['memory', 'promote']);
     ok(ws, ['memory', 'rebuild']);
 
-    const profile = fs.readFileSync(path.join(ws, '.memory', 'profile.md'), 'utf8');
+    const profile = fs.readFileSync(path.join(ws, 'state', 'profile.md'), 'utf8');
     const base = ok<{ l1: { text: string }; l2?: unknown }>(ws, ['memory', 'context']);
     expect(base.l1.text).toBe(profile);
     expect(base.l2).toBeUndefined();
 
     const scoped = ok<{ l2: { domain: string; text: string } }>(ws, ['memory', 'context', '--domain', 'math']);
-    const l2 = fs.readFileSync(path.join(ws, '.memory', 'profile', 'math.md'), 'utf8');
+    const l2 = fs.readFileSync(path.join(ws, 'state', 'profile', 'math.md'), 'utf8');
     expect(scoped.l2.domain).toBe('math');
     expect(scoped.l2.text).toBe(l2);
     expect(scoped.l2.text).toContain(text);
@@ -360,12 +359,12 @@ describe('学习者画像', () => {
     ok(ws, ['memory', 'observe', '--domain', 'math', '--topic', 'elementary-functions', '--text', text]);
     ok(ws, ['memory', 'rebuild']);
 
-    const before = fs.readFileSync(path.join(ws, '.memory', 'profile.md'), 'utf8');
+    const before = fs.readFileSync(path.join(ws, 'state', 'profile.md'), 'utf8');
     const first = ok<{ l1: { action: string } }>(ws, ['memory', 'distill']);
     expect(first.l1.action).toBe('unchanged');
     const second = ok<{ l1: { action: string } }>(ws, ['memory', 'distill']);
     expect(second.l1.action).toBe('unchanged');
-    expect(fs.readFileSync(path.join(ws, '.memory', 'profile.md'), 'utf8')).toBe(before);
+    expect(fs.readFileSync(path.join(ws, 'state', 'profile.md'), 'utf8')).toBe(before);
   });
 
   test('rebuild reproduces the promote+distill derived output', () => {
@@ -384,10 +383,10 @@ describe('学习者画像', () => {
     seed(b);
     ok(b, ['memory', 'rebuild']);
 
-    expect(fs.readFileSync(path.join(a, '.memory', 'profile.md'), 'utf8'))
-      .toBe(fs.readFileSync(path.join(b, '.memory', 'profile.md'), 'utf8'));
-    expect(fs.readFileSync(path.join(a, '.memory', 'profile', 'math.md'), 'utf8'))
-      .toBe(fs.readFileSync(path.join(b, '.memory', 'profile', 'math.md'), 'utf8'));
+    expect(fs.readFileSync(path.join(a, 'state', 'profile.md'), 'utf8'))
+      .toBe(fs.readFileSync(path.join(b, 'state', 'profile.md'), 'utf8'));
+    expect(fs.readFileSync(path.join(a, 'state', 'profile', 'math.md'), 'utf8'))
+      .toBe(fs.readFileSync(path.join(b, 'state', 'profile', 'math.md'), 'utf8'));
   });
 
   test('an invalid --domain is rejected', () => {
@@ -416,15 +415,15 @@ describe('学习者画像', () => {
       observations.push({ ts: '2026-10-01T00:00:00.000Z', domain: 'ai', topic: 't', kind: 'behavior', text: `行为模式 ${i}`, evidence: `evidence ${i}`, signature: `行为模式 ${i}`, count: 1 });
       observations.push({ ts: '2026-10-02T00:00:00.000Z', domain: 'ai', topic: 't', kind: 'behavior', text: `行为模式 ${i}`, evidence: '', signature: `行为模式 ${i}`, count: 2 });
     }
-    fs.mkdirSync(path.join(ws, '.memory'), { recursive: true });
+    fs.mkdirSync(path.join(ws, 'state'), { recursive: true });
     fs.writeFileSync(
-      path.join(ws, '.memory', 'observations.jsonl'),
+      path.join(ws, 'state', 'observations.jsonl'),
       `${observations.map((o) => JSON.stringify(o)).join('\n')}\n`,
     );
 
     const result = ok<{ l1: { lines: number } }>(ws, ['memory', 'rebuild']);
-    const l1 = fs.readFileSync(path.join(ws, '.memory', 'profile.md'), 'utf8');
-    const l2 = fs.readFileSync(path.join(ws, '.memory', 'profile', 'ai.md'), 'utf8');
+    const l1 = fs.readFileSync(path.join(ws, 'state', 'profile.md'), 'utf8');
+    const l2 = fs.readFileSync(path.join(ws, 'state', 'profile', 'ai.md'), 'utf8');
 
     const countLines = (text: string): number => {
       const body = text.endsWith('\n') ? text.slice(0, -1) : text;

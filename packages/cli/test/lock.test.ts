@@ -2,7 +2,6 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 /**
  * 写锁：同域写操作必须串行。
@@ -14,7 +13,7 @@ import { fileURLToPath } from 'node:url';
  * 这也是任务书里「写锁在 Windows 上行为与 POSIX 不同，需在本任务内验证」的落点。
  */
 
-const CLI = fileURLToPath(new URL('../src/main.ts', import.meta.url));
+const CLI = path.join(import.meta.dir, '../src/main.ts');
 const workspaces: string[] = [];
 
 function tempWorkspace(prefix: string): string {
@@ -44,7 +43,7 @@ describe('写锁', () => {
     const ws = tempWorkspace('busy');
     expect(run(ws, ['srs', 'init', 'locked', '--name', 'L']).code).toBe(0);
 
-    const dir = path.join(ws, '.memory', 'topics', 'locked');
+    const dir = path.join(ws, 'state', 'topics', 'locked');
     const lockFile = path.join(dir, '.lock');
     fs.writeFileSync(lockFile, JSON.stringify({ pid: process.pid, ts: Date.now() }), 'utf8');
 
@@ -60,7 +59,7 @@ describe('写锁', () => {
     const ws = tempWorkspace('stale');
     expect(run(ws, ['srs', 'init', 'stale', '--name', 'S']).code).toBe(0);
 
-    const lockFile = path.join(ws, '.memory', 'topics', 'stale', '.lock');
+    const lockFile = path.join(ws, 'state', 'topics', 'stale', '.lock');
     // 一个几乎不可能存活的 PID；即使恰好存在，也超过 30 秒阈值后会被接管
     fs.writeFileSync(lockFile, JSON.stringify({ pid: 999_999, ts: Date.now() - 60_000 }), 'utf8');
 
@@ -73,7 +72,7 @@ describe('写锁', () => {
     const ws = tempWorkspace('clean');
     expect(run(ws, ['srs', 'init', 'clean', '--name', 'C']).code).toBe(0);
     expect(run(ws, ['srs', 'add-module', 'clean', '--id', 'm-1', '--name', 'M']).code).toBe(0);
-    const dir = path.join(ws, '.memory', 'topics', 'clean');
+    const dir = path.join(ws, 'state', 'topics', 'clean');
     expect(fs.readdirSync(dir).filter((name) => name === '.lock').length).toBe(0);
   });
 });
