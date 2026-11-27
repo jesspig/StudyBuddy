@@ -89,15 +89,17 @@ study-buddy capabilities
 命令的权威来源是工具本身，不是文档：
 
 ```bash
-study-buddy capabilities    # 9 个域、43 条指令与一行用法
+study-buddy capabilities    # 9 个域、45 条指令与一行用法
 study-buddy schema          # 5 类数据结构的 JSON Schema
-study-buddy doctor          # 版本、可写性、模板完整性、孤立引用
+study-buddy doctor          # 版本、可写性、模板完整性、孤立引用、账本与完整性清单
 ```
 
 九个域：`init`（工作区）、`srs`（调度）、`kb`（笔记）、`query`（查询）、
 `score`（评分）、`memory`（画像）、`source`（来源）、`lint`（一致性）、`evolve`（教师自我进化）。
 
 完整命令表见 [`skills/study-buddy/references/commands.md`](skills/study-buddy/references/commands.md)。
+
+新增的三条入口：`srs replay-eval` 只读回放 incumbent 与候选参数，`lint evidence` 校验教学候选的证据字段与评分泄漏禁用词，`doctor --write-manifest` 显式写入事实层完整性清单。三者默认都不改写学习数据；回放指标只用于调度拟合，不代表学习成效。
 
 ## 数据在哪里
 
@@ -142,7 +144,7 @@ git worktree add ../old-impl 0143965     # 整份旧实现
 
 ```bash
 bun run setup         # 安装依赖（等价于 cd packages/cli && bun install）
-bun run test          # 87 项测试
+bun run test          # 112 项测试
 bun run typecheck     # tsc --noEmit
 bun run build         # 四平台单文件产物 → packages/cli/dist/
 bun run build:one     # 只构建当前平台，日常开发用这个（约 30 秒）
@@ -152,3 +154,5 @@ bun run build:one     # 只构建当前平台，日常开发用这个（约 30 �
 
 架构约束在 [`AGENTS.md`](AGENTS.md)：数值算法与旧实现逐行等价，
 关系只存一个方向，派生文件不手改。
+
+规划与交接产物在当前任务的 `.handoff-hardening/`；旧 `.handoff/` 属于已完成的 `cli-skills-restructure` 任务，证据保留但不再更新。
