@@ -4,11 +4,16 @@ import { buildDomain } from '../../lib/domain.ts';
 import { COMMON_ARGS, defineCliCommand, stringArg } from '../../lib/command.ts';
 import { COMMAND_SURFACE, TOP_LEVEL_COMMANDS } from '../../lib/surface.ts';
 import { readText } from '../../lib/store.ts';
+import { lintEvidence } from '../../lib/evidence-gate.ts';
+
+export { lintEvidence } from '../../lib/evidence-gate.ts';
+export type { EvidenceIssue, EvidenceReport } from '../../lib/evidence-gate.ts';
 
 export const DESCRIPTION = '一致性校验：文档引用与实际命令面是否一致';
 
 export const USAGE: Record<string, string> = {
   skills: '[--dir skills]  校验技能文档中引用的命令是否真实存在',
+  evidence: '  校验教学候选的证据字段与评分泄漏词（只读）',
 };
 
 export const HELP: Record<string, string> = {
@@ -25,6 +30,20 @@ export const HELP: Record<string, string> = {
 
 输出：{ checked, references, missing, badPaths, ok }
 missing 的 reason 区分：unknown-domain / unknown-command。`,
+
+
+  evidence: `evidence — 证据闸门校验（只读）。
+
+扫描 skills/study-buddy-evolve/records/observations.jsonl 与
+skills/study-buddy-evolve/references/skill-candidates.md；文件不存在按空处理。
+候选必须声明 cue、lesson、evidence、confidence 四类非空字段；confidence 取
+high/mid/low；evidence 须含可解析的 sessionId（s-...）或 cardId（k-NNNN）；
+grader/score/rubric/correct/rating/mastery 任一出现在候选文本里即判为泄漏。
+没有四类字段标记的老记录不追溯，只过禁用词 tripwire（R-03）。
+
+固定声明：本闸门只校验字段与禁用词，不判断学习成效；体验层信号不进评分与掌握度。
+
+输出：{ checked, issues, ok }；issues 为可机读数组，含 source、index、kind、field、word、message。`,
 };
 
 /**
@@ -101,9 +120,20 @@ export const skillsCommand = defineCliCommand({
   },
 });
 
+export const evidenceCommand = defineCliCommand({
+  name: 'evidence',
+  summary: '证据闸门校验',
+  usage: USAGE['evidence'] as string,
+  help: HELP['evidence'] as string,
+  args: { ...COMMON_ARGS },
+  run({ workspace }) {
+    return lintEvidence(workspace);
+  },
+});
+
 export default buildDomain({
   name: 'lint',
   description: DESCRIPTION,
-  commands: { skills: skillsCommand },
+  commands: { skills: skillsCommand, evidence: evidenceCommand },
   usage: USAGE,
 });

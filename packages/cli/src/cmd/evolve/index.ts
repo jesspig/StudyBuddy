@@ -3,6 +3,7 @@ import { buildDomain } from '../../lib/domain.ts';
 import { COMMON_ARGS, defineCliCommand, enumArg, stringArg } from '../../lib/command.ts';
 import { appendJsonl, atomicWrite, readJsonl, readText } from '../../lib/store.ts';
 import { CliError, EXIT } from '../../lib/exit.ts';
+import { EvidenceGateError, scanBannedWords, validateCandidate } from '../../lib/evidence-gate.ts';
 import { assertSlug } from '../../lib/util.ts';
 import {
   EVOLVE_SKILL,
@@ -30,7 +31,7 @@ export const ACCEPTS = ['continued', 'interrupted', 'requested-change', 'switche
 export const MIN_OCCURRENCES = 2;
 
 export const USAGE: Record<string, string> = {
-  log: '--topic <slug> --strategy <讲法> --accept <信号> --note "..." [--session-id X] [--card Y]',
+  log: '--topic <slug> --strategy <讲法> --accept <信号> --note "..." [--session-id X] [--card Y] [--cue C] [--lesson L] [--evidence E] [--confidence high|mid|low]',
   context: '输出已蒸馏的教学经验（会话开场加载）',
   rebuild: `由 records 重建 references（同一模式 ≥${MIN_OCCURRENCES} 次才进派生层）`,
 };
@@ -46,6 +47,13 @@ export const HELP: Record<string, string> = {
   --note        可观测行为，必填且非空。不写评价、推断、人格分类
   --session-id  引用键，指向 state/ 的会话 id，可选
   --card        引用键，指向 state/ 的卡片 id，可选
+
+教学候选（新增记录）：--cue、--lesson、--evidence、--confidence 四类字段
+  一旦给出其中任意一个，就必须四类齐全且非空；confidence 取 high/mid/low；
+  evidence 须含可解析的 sessionId（s-...）或 cardId（k-NNNN）。
+  未声明候选字段的纯观测沿用旧格式（R-03：老记录不追溯），但仍过禁用词闸门。
+  grader/score/rubric/correct/rating/mastery 命中即退出 1，不写事实层。
+  闸门只校验字段与禁用词，不判断学习成效；体验层信号不进评分与掌握度。
 
 纪律（决策 0002）：
   - 本层是体验层，不写认知成效信号（对错/提示/尝试次数），那些按引用去 state/ 读
@@ -77,6 +85,10 @@ interface EvolveRecord {
   card: string | null;
   signature: string;
   count: number;
+  cue?: string;
+  lesson?: string;
+  evidence?: string;
+  confidence?: string;
 }
 
 function signatureOf(record: Pick<EvolveRecord, 'topic' | 'strategy' | 'accept'>): string {
@@ -155,6 +167,10 @@ const logCommand = defineCliCommand({
     note: stringArg('可观测行为', true),
     'session-id': stringArg('引用键：会话 id'),
     card: stringArg('引用键：卡片 id'),
+    cue: stringArg('候选线索：触发该讲法的可观测情境'),
+    lesson: stringArg('候选经验：教师做了什么'),
+    evidence: stringArg('候选证据：含可解析的 sessionId 或 cardId'),
+    confidence: stringArg('候选信心：high / mid / low，仅存档不进评分'),
   },
   run({ args, workspace }) {
     const topic = assertSlug(args.topic, 'topic');
@@ -169,6 +185,20 @@ const logCommand = defineCliCommand({
     const note = (args.note ?? '').trim();
     if (!note) throw new CliError(EXIT.USAGE, '--note 不能为空；只写可观测行为');
 
+    const cue = typeof args.cue === 'string' ? args.cue.trim() : undefined;
+    const lesson = typeof args.lesson === 'string' ? args.lesson.trim() : undefined;
+    const evidence = typeof args.evidence === 'string' ? args.evidence.trim() : undefined;
+    const confidence = typeof args.confidence === 'string' ? args.confidence.trim().toLowerCase() : undefined;
+    const candidateMode = [cue, lesson, evidence, confidence].some((value) => value !== undefined && value !== '');
+    const gateIssues = [
+      ...scanBannedWords(note, 'evolve log', 'note'),
+      ...scanBannedWords(strategy, 'evolve log', 'strategy'),
+    ];
+    if (candidateMode) {
+      gateIssues.push(...validateCandidate({ cue, lesson, evidence, confidence }, 'evolve log'));
+    }
+    if (gateIssues.length > 0) throw new EvidenceGateError(gateIssues);
+
     const sessionId = typeof args['session-id'] === 'string' ? args['session-id'] : null;
     const card = typeof args.card === 'string' ? args.card : null;
     const signature = signatureOf({ topic, strategy, accept });
@@ -176,8 +206,9 @@ const logCommand = defineCliCommand({
     const count = readJsonl<EvolveRecord>(file)
       .filter((record) => (record.signature ?? signatureOf(record)) === signature).length + 1;
     const ts = new Date().toISOString();
-    appendJsonl(file, { ts, topic, strategy, accept, note, sessionId, card, signature, count });
-    return { topic, strategy, accept, signature, count, ts, promoted: count >= MIN_OCCURRENCES };
+    const candidate = candidateMode ? { cue, lesson, evidence, confidence } : {};
+    appendJsonl(file, { ts, topic, strategy, accept, note, sessionId, card, signature, count, ...candidate });
+    return { topic, strategy, accept, signature, count, ts, promoted: count >= MIN_OCCURRENCES, ...candidate };
   },
 });
 
