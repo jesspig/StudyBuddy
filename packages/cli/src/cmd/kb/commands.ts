@@ -4,6 +4,7 @@ import { COMMON_ARGS, defineCliCommand, positional, stringArg } from '../../lib/
 import { assertSlug } from '../../lib/util.ts';
 import { readJsonl, readState, readText, writeText } from '../../lib/store.ts';
 import { parseFrontmatter, serializeFrontmatter } from '../../lib/frontmatter.ts';
+import { assertNoteContract, type NoteFields } from '../../lib/note-contract.ts';
 import { bundleRoot, isStructural, loadConcepts, relLink, titleOf, indexOfTitle, indexOfFile } from '../../lib/kb-bundle.ts';
 import { regenerateIndexes } from '../../lib/kb-index.ts';
 import { topicsRoot } from '../../lib/paths.ts';
@@ -14,7 +15,7 @@ import type { TopicState } from '../../schema/state.ts';
 export const BUNDLE_ARG = stringArg('笔记包目录名，默认 notes');
 
 export const USAGE: Record<string, string> = {
-  new: '<主题>/<标题> --type <type> [--description "..."] [--tags a,b] [--knows c-x]',
+  new: '<主题>/<标题> --type <type> [--description "..."] [--tags a,b] [--concept c-x]',
   fix: '<文件> [--bundle notes]  规范化单篇笔记的 frontmatter',
   check: '[--bundle notes] [--slug <主题>]  跨存储完整性体检（只读）',
   reindex: '[--bundle notes]  由 frontmatter 重建全部 index.md',
@@ -31,12 +32,14 @@ export const HELP: Record<string, string> = {
   --type          必填，概念类型，例如 Concept Note / Learning Mission
   --description   一句话摘要，供索引与概览使用
   --tags          逗号分隔标签，默认取主题名
-  --knows         逗号分隔的关联概念 id
+  --concept       关联的学习系统概念 id（单值，v2 字段）
+  --knows         逗号分隔的旧式概念 id，取第一个兼容写入 concept
 
 注意：
   - 目标已存在时报错，不覆盖。
   - frontmatter 由脚本维护，模型只写正文。
-  - 新建后自动重建 index.md。`,
+  - 新建后自动重建 index.md。
+  - v2 frontmatter 只写单值 concept，不写 topic / knows / learning。`,
   fix: `fix — 规范化一篇笔记的 frontmatter（模型写完正文后调用）。
 
 规则：
@@ -49,14 +52,15 @@ export const HELP: Record<string, string> = {
   check: `check — 跨存储引用完整性体检。
 
 issues（真正的问题，参与 ok 判定）：
-  danglingKnows     笔记的 knows 引用了不存在的概念 id
+  danglingKnows     笔记的 concept（或兼容回退的 knows[0]）引用了不存在的概念 id
   brokenLinks       正文里指向不存在笔记的链接
   wikilinks         正文里的 [[双链]]（违反工具中立约束）
   filenameMismatch  文件名与 title 不一致（结构文件除外）
 
 info（信息性，不算错）：
-  orphanNotes          笔记的 knows 为空
+  orphanNotes          笔记没有 concept（含 knows 为空的 v1 笔记）
   conceptsWithoutNotes state.json 中有概念但没有任何笔记挂上去
+  compatFallbacks      通过 knows[0] 兼容回退读取概念的笔记（v1 遗留，不算错）
 
 只读，不修改。`,
   reindex: `reindex — 由 frontmatter 元数据重新生成全部 index.md。
@@ -98,7 +102,8 @@ export const newCommand = defineCliCommand({
     type: stringArg('概念类型', true),
     description: stringArg('一句话摘要'),
     tags: stringArg('逗号分隔标签'),
-    knows: stringArg('逗号分隔概念 id'),
+    concept: stringArg('关联概念 id（单值）'),
+    knows: stringArg('逗号分隔概念 id（v1 兼容，取第一个）'),
     bundle: stringArg('笔记包目录名，默认 notes'),
   },
   run({ args, workspace }) {
@@ -118,18 +123,21 @@ export const newCommand = defineCliCommand({
     const file = path.join(dir, `${title}.md`);
     if (fs.existsSync(file)) throw new Error(`note already exists: ${path.relative(workspace, file)}`);
 
+    const declaredConcept = typeof args.concept === 'string' ? args.concept.trim() : '';
+    const legacyConcept = typeof args.knows === 'string'
+      ? args.knows.split(',').map((s) => s.trim()).filter(Boolean)[0] ?? ''
+      : '';
+    const concept = declaredConcept || legacyConcept;
+
     const data: Record<string, unknown> = {
       type,
       title,
       description: typeof args.description === 'string' ? args.description : null,
+      ...(concept ? { concept } : {}),
+      status: 'stable',
       tags: typeof args.tags === 'string'
         ? args.tags.split(',').map((s) => s.trim()).filter(Boolean)
         : [topic],
-      topic,
-      knows: typeof args.knows === 'string'
-        ? args.knows.split(',').map((s) => s.trim()).filter(Boolean)
-        : [],
-      status: 'stable',
     };
 
     writeText(file, serializeFrontmatter(data) + `# ${title}\n`);
@@ -140,8 +148,8 @@ export const newCommand = defineCliCommand({
 });
 
 const ORDER = [
-  'type', 'title', 'description', 'tags', 'topic', 'knows', 'learning',
-  'status', 'generated', 'verified', 'stale_after', 'sources',
+  'type', 'title', 'description', 'concept', 'status', 'sources', 'tags', 'aliases',
+  'generated', 'verified', 'stale_after',
 ];
 
 export const fixCommand = defineCliCommand({
@@ -196,26 +204,29 @@ export const checkCommand = defineCliCommand({
 
     const danglingKnows: unknown[] = [];
     const orphanNotes: unknown[] = [];
+    const compatFallbacks: unknown[] = [];
+    const fieldsByFile = new Map<string, NoteFields>();
     const brokenLinks: unknown[] = [];
     const wikilinks: unknown[] = [];
     const filenameMismatch: unknown[] = [];
 
     for (const note of concepts) {
-      const knows = Array.isArray(note.data['knows']) ? (note.data['knows'] as string[]) : [];
-      if (knows.length === 0 && !isStructural(note.name)) orphanNotes.push({ file: note.relFromRoot });
+      const fields = assertNoteContract(note.data, note.relFromRoot);
+      fieldsByFile.set(note.file, fields);
+      if (fields.compatFallback) {
+        compatFallbacks.push({ file: note.relFromRoot, concept: fields.concept });
+      }
+      if (!fields.concept && !isStructural(note.name)) orphanNotes.push({ file: note.relFromRoot });
 
-      const topic = typeof note.data['topic'] === 'string' ? note.data['topic'] : null;
-      if (topic && knows.length) {
+      if (fields.concept) {
         let state: TopicState | null = null;
         try {
-          state = readState<TopicState>(workspace, topic);
+          state = readState<TopicState>(workspace, fields.topic);
         } catch {
           state = null;
         }
-        if (state) {
-          for (const id of knows) {
-            if (!state.concepts[id]) danglingKnows.push({ file: note.relFromRoot, concept: id, topic });
-          }
+        if (state && !state.concepts[fields.concept]) {
+          danglingKnows.push({ file: note.relFromRoot, concept: fields.concept, topic: fields.topic });
         }
       }
 
@@ -247,10 +258,9 @@ export const checkCommand = defineCliCommand({
       }
       const withNotes = new Set<string>();
       for (const note of concepts) {
-        if (note.data['topic'] !== slug) continue;
-        for (const id of (Array.isArray(note.data['knows']) ? (note.data['knows'] as string[]) : [])) {
-          withNotes.add(id);
-        }
+        const fields = fieldsByFile.get(note.file);
+        if (!fields || fields.topic !== slug || !fields.concept) continue;
+        withNotes.add(fields.concept);
       }
       for (const concept of Object.values(state.concepts)) {
         if (!withNotes.has(concept.id)) {
@@ -260,7 +270,7 @@ export const checkCommand = defineCliCommand({
     }
 
     const issues = { danglingKnows, brokenLinks, wikilinks, filenameMismatch };
-    const info = { orphanNotes, conceptsWithoutNotes };
+    const info = { orphanNotes, conceptsWithoutNotes, compatFallbacks };
     const counts = Object.fromEntries(
       [...Object.entries(issues), ...Object.entries(info)].map(([key, list]) => [key, list.length]),
     );

@@ -3,12 +3,14 @@ import path from 'node:path';
 import { COMMON_ARGS, defineCliCommand, positional } from '../../lib/command.ts';
 import { readState, readText } from '../../lib/store.ts';
 import { parseFrontmatter } from '../../lib/frontmatter.ts';
+import { assertNoteContract } from '../../lib/note-contract.ts';
 import { nowInfo, round } from '../../lib/util.ts';
 import { readReviews } from '../../lib/srs-model.ts';
 import { scoreConcept } from '../../lib/score.ts';
 import { cardsOfConcept, earliestDueOf } from '../../lib/graph.ts';
 import { cardBadge } from '../../lib/srs-model.ts';
 import { CliError, EXIT } from '../../lib/exit.ts';
+import { notesDir } from '../../lib/paths.ts';
 import type { TopicState } from '../../schema/state.ts';
 
 /**
@@ -41,7 +43,8 @@ export const HELP: Record<string, string> = {
   cards      卡片数与复习次数
 
 状态来自 reviews 实时计算，不读 frontmatter 里的任何快照。
-笔记缺少 topic 或 concept 时报错退出 3。`,
+笔记缺少 concept 或无法推导主题时报错退出 3。
+从 v1 的 knows[0] 兼容回退时，输出 contract.compatFallback=true。`,
 };
 
 export const showCommand = defineCliCommand({
@@ -58,12 +61,12 @@ export const showCommand = defineCliCommand({
     if (!fs.existsSync(file)) throw new CliError(EXIT.DATA, `笔记不存在：${rel}`);
 
     const { data } = parseFrontmatter(readText(file), rel);
-    const topic = typeof data['topic'] === 'string' ? data['topic'] : null;
-    const conceptId = typeof data['concept'] === 'string'
-      ? (data['concept'] as string)
-      : Array.isArray(data['knows']) && data['knows'].length ? String((data['knows'] as string[])[0]) : null;
-
-    if (!topic) throw new CliError(EXIT.DATA, `${rel} 缺少 topic，无法定位学习状态`);
+    const fields = assertNoteContract(
+      data,
+      path.relative(notesDir(workspace), file).split(path.sep).join('/'),
+    );
+    const { topic } = fields;
+    const conceptId = fields.concept;
     if (!conceptId) throw new CliError(EXIT.DATA, `${rel} 缺少 concept，无法定位学习状态`);
 
     let state: TopicState;
@@ -89,6 +92,11 @@ export const showCommand = defineCliCommand({
       title: data['title'] ?? path.basename(file, '.md'),
       topic,
       concept: conceptId,
+      contract: {
+        conceptSource: fields.conceptSource,
+        topicSource: fields.topicSource,
+        compatFallback: fields.compatFallback,
+      },
       mastery: scored.metrics.mastery.score,
       retention: scored.metrics.retention.score,
       stability: round(stability, 1),

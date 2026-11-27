@@ -2,6 +2,7 @@ import path from 'node:path';
 import { COMMON_ARGS, defineCliCommand, stringArg } from '../../lib/command.ts';
 import { readJsonl, readState, readText, writeText } from '../../lib/store.ts';
 import { parseFrontmatter, serializeFrontmatter } from '../../lib/frontmatter.ts';
+import { assertNoteContract } from '../../lib/note-contract.ts';
 import { scoreConcept } from '../../lib/score.ts';
 import { bundleRoot, loadConcepts } from '../../lib/kb-bundle.ts';
 import { nowInfo } from '../../lib/util.ts';
@@ -19,7 +20,8 @@ export const HELP: Record<string, string> = {
   sync: `sync — 把当前评分写成笔记 frontmatter 里的 learning 快照块。
 
 做什么：
-  对每篇带 knows 关联的笔记，读取其主题的 state 与 reviews，用 score 模块算该概念的指标，
+  对每篇带 concept 关联的笔记（v1 的 knows[0] 会兼容回退并在报告中标记），
+  读取其主题的 state 与 reviews，用 score 模块算该概念的指标，
   然后只替换 learning 块，其余 frontmatter 与正文逐字不动。
 
 learning 块字段：
@@ -80,15 +82,19 @@ export const syncCommand = defineCliCommand({
     const info = nowInfo();
     const updated: unknown[] = [];
     const skipped: unknown[] = [];
+    const compatFallbacks: unknown[] = [];
 
     for (const note of loadConcepts(root)) {
       if (slugFilter && !note.relFromRoot.startsWith(`${slugFilter}/`)) continue;
-      const topic = typeof note.data['topic'] === 'string' ? note.data['topic'] : null;
-      const knows = Array.isArray(note.data['knows']) ? (note.data['knows'] as string[]) : [];
-      const conceptId = knows[0] ?? null;
-      if (!topic || !conceptId) {
-        skipped.push({ file: note.relFromRoot, reason: 'no topic/knows' });
+      const fields = assertNoteContract(note.data, note.relFromRoot);
+      const topic = fields.topic;
+      const conceptId = fields.concept;
+      if (!conceptId) {
+        skipped.push({ file: note.relFromRoot, reason: 'no concept' });
         continue;
+      }
+      if (fields.compatFallback) {
+        compatFallbacks.push({ file: note.relFromRoot, concept: conceptId });
       }
 
       let state: TopicState;
@@ -140,6 +146,6 @@ export const syncCommand = defineCliCommand({
       updated.push({ file: note.relFromRoot, learning });
     }
 
-    return { bundle: path.relative(workspace, root).split(path.sep).join('/'), updated, skipped };
+    return { bundle: path.relative(workspace, root).split(path.sep).join('/'), updated, skipped, compatFallbacks };
   },
 });
