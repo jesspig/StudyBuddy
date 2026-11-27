@@ -31,7 +31,7 @@ export const COMMAND_SURFACE: Readonly<Record<string, readonly string[]>> = Obje
   score: ['topic', 'concept'],
   memory: ['observe', 'promote', 'distill', 'context', 'rebuild'],
   source: ['add', 'list'],
-  lint: ['skills'],
+  lint: ['skills', 'evidence'],
   evolve: ['log', 'context', 'rebuild'],
 });
 

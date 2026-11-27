@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { COMMAND_SURFACE } from '../src/lib/surface.ts';
 
 /**
  * 查询与自描述（T-04）。
@@ -156,15 +157,18 @@ describe('query concepts', () => {
 });
 
 describe('自描述', () => {
-  test('capabilities 列出 9 域 43 条指令且带用法', () => {
+  test('capabilities 列出命令面中的全部域与指令且带用法', () => {
     const ws = tempWorkspace('caps');
     const result = ok<{ domains: Array<{ domain: string; commands: Array<{ command: string; usage: string }> }> }>(
       ws,
       ['capabilities'],
     );
-    expect(result.domains.length).toBe(9);
+    // 命令面唯一来源是 surface.ts，不在测试里复制常量；T-04 加指令无需改这里。
+    const expectedDomains = Object.keys(COMMAND_SURFACE).length;
+    const expectedCommands = Object.values(COMMAND_SURFACE).reduce((sum, list) => sum + list.length, 0);
+    expect(result.domains.length).toBe(expectedDomains);
     const total = result.domains.reduce((sum, domain) => sum + domain.commands.length, 0);
-    expect(total).toBe(43);
+    expect(total).toBe(expectedCommands);
     expect(result.domains.every((domain) => domain.commands.every((item) => item.command.length > 0))).toBe(true);
   });
 
