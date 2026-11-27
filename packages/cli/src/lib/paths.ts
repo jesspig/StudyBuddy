@@ -30,7 +30,7 @@ export const OUTLINE_FILE = 'outline.md';
  * 两者只用引用键关联，不复制、不回写。
  */
 export const SKILLS_DIR = 'skills';
-export const EVOLVE_SKILL = 'learn-note-evolve';
+export const EVOLVE_SKILL = 'study-buddy-evolve';
 export const EVOLVE_RECORDS_DIR = 'records';
 export const EVOLVE_REFERENCES_DIR = 'references';
 export const EVOLVE_OBSERVATIONS_FILE = 'observations.jsonl';
@@ -38,7 +38,7 @@ export const EVOLVE_EXPERIENCE_FILE = 'teaching-experience.md';
 export const EVOLVE_CANDIDATES_FILE = 'skill-candidates.md';
 
 /**
- * 工作区解析顺序（IF-01）：`--workspace` > `LEARN_WORKSPACE` > 当前目录。
+ * 工作区解析顺序（IF-01）：`--workspace` > `STUDY_BUDDY_WORKSPACE` > `LEARN_WORKSPACE`（兼容别名）> 当前目录。
  * 返回绝对路径，后续所有路径都由它派生。
  */
 export function resolveWorkspace(
@@ -46,7 +46,7 @@ export function resolveWorkspace(
   cwd: string = process.cwd(),
   env: NodeJS.ProcessEnv = process.env,
 ): string {
-  const raw = workspaceFlag ?? env['LEARN_WORKSPACE'] ?? cwd;
+  const raw = workspaceFlag ?? env['STUDY_BUDDY_WORKSPACE'] ?? env['LEARN_WORKSPACE'] ?? cwd;
   return path.resolve(raw);
 }
 

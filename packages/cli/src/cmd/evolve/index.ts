@@ -16,7 +16,7 @@ import {
  *
  * 两条纪律决定了这里的形状：
  * 1. 教师经验不进 state/。state/ 是学生的客观学习轨迹（程序正义层），
- *    本域只写 skills/learn-note-evolve/records/，两者用引用键关联。
+ *    本域只写 skills/study-buddy-evolve/records/，两者用引用键关联。
  * 2. records/ 是 append-only 事实层，只经 `evolve log` 写入；
  *    references/ 是派生层，由 `evolve rebuild` 全量重算且幂等。
  *    SKILL.md 始终不动——候选须人工审定后合入。
@@ -98,7 +98,7 @@ function renderExperience(records: readonly EvolveRecord[], promoted: readonly G
   const lines: string[] = [
     '# 教学经验',
     '',
-    '> 派生文件：由 `learn-note evolve rebuild` 从 records/ 全量重算，手改会在下次重建时被抹掉。',
+    '> 派生文件：由 `study-buddy evolve rebuild` 从 records/ 全量重算，手改会在下次重建时被抹掉。',
     '> 体验层信号只用于教法选择：不进评分、不进掌握度、不宣称提升学习效率。',
     '> 禁止把偏好写成学习风格/人格/智力分类；只记可观测行为，带证据与日期，可被新证据推翻。',
     '',
@@ -124,7 +124,7 @@ function renderCandidates(pending: readonly Group[], promoted: readonly Group[])
   const lines: string[] = [
     '# 候选改动（人审后才合入 SKILL.md）',
     '',
-    '> 派生文件：由 `learn-note evolve rebuild` 生成。AI 只产出候选，不直接改写生效规则。',
+    '> 派生文件：由 `study-buddy evolve rebuild` 生成。AI 只产出候选，不直接改写生效规则。',
     '> 每条候选须写清：改哪条规则、依据哪几条观测、两条因变量分别预期什么变化、什么证据会推翻。',
     '',
     '## 已达门槛，待人工判定是否合入规则',

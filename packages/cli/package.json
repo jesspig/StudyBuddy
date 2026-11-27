@@ -1,9 +1,10 @@
 {
-  "name": "learn-note",
+  "name": "study-buddy",
   "version": "0.1.0",
-  "description": "学习者知识库命令行：笔记元数据、复习调度、评分与画像",
+  "description": "Study Buddy — 学习者知识库命令行：笔记元数据、复习调度、评分与画像",
   "type": "module",
   "bin": {
+    "study-buddy": "./src/main.ts",
     "learn-note": "./src/main.ts"
   },
   "files": [

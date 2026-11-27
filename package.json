@@ -1,5 +1,5 @@
 {
-  "name": "learn-note-workspace",
+  "name": "study-buddy-workspace",
   "private": true,
   "description": "仓库根入口：转发到 packages/cli。依赖与代码都在 packages/cli 下。",
   "scripts": {

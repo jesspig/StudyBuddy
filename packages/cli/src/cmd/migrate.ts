@@ -29,7 +29,7 @@ export const HELP: Record<string, string> = {
   migrate: `migrate — 数据模型 v1 → v2 迁移。
 
 用法：
-  learn-note migrate [--from 1] [--to 2] [--dry-run]
+  study-buddy migrate [--from 1] [--to 2] [--dry-run]
 
 改什么：
   1. state.json：加 schemaVersion=2；删 modules[].concepts[] 与 concepts[].cards[]

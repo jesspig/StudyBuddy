@@ -17,7 +17,7 @@ const CLI = path.join(import.meta.dir, '../src/main.ts');
 const workspaces: string[] = [];
 
 function tempWorkspace(prefix: string): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `learn-note-evolve-${prefix}-`));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `study-buddy-evolve-${prefix}-`));
   workspaces.push(dir);
   return dir;
 }
@@ -56,11 +56,11 @@ function logArgs(overrides: Record<string, string> = {}): string[] {
 }
 
 function recordsFile(ws: string): string {
-  return path.join(ws, 'skills', 'learn-note-evolve', 'records', 'observations.jsonl');
+  return path.join(ws, 'skills', 'study-buddy-evolve', 'records', 'observations.jsonl');
 }
 
 function experienceFile(ws: string): string {
-  return path.join(ws, 'skills', 'learn-note-evolve', 'references', 'teaching-experience.md');
+  return path.join(ws, 'skills', 'study-buddy-evolve', 'references', 'teaching-experience.md');
 }
 
 describe('教师侧事实层', () => {
@@ -119,7 +119,7 @@ describe('派生层', () => {
     expect(second['candidates']).toBe('unchanged');
     expect(fs.readFileSync(experienceFile(ws), 'utf8')).toBe(experience);
     expect(fs.readFileSync(recordsFile(ws), 'utf8')).toBe(before);
-    expect(fs.existsSync(path.join(ws, 'skills', 'learn-note-evolve', 'SKILL.md'))).toBe(false);
+    expect(fs.existsSync(path.join(ws, 'skills', 'study-buddy-evolve', 'SKILL.md'))).toBe(false);
   });
 
   test('未达门槛的模式只进候选，不进经验', () => {

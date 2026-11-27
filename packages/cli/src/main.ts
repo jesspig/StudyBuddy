@@ -31,19 +31,20 @@ const TOP_LEVEL: Record<string, CommandDef<any>> = {
 const TOP_LEVEL_NAMES = TOP_LEVEL_COMMANDS;
 
 const OVERVIEW = [
-  `learn-note ${VERSION}`,
+  `study-buddy ${VERSION}`,
+  '旧命令名 learn-note 仍可作为别名使用',
   '',
-  '用法: learn-note DOMAIN COMMAND [位置参数] [--标志] [--workspace 目录] [--json]',
+  '用法: study-buddy DOMAIN COMMAND [位置参数] [--标志] [--workspace 目录] [--json]',
   '      --workspace 可写在域前或末尾，位置不影响语义',
   '',
   `可用域: ${DOMAIN_NAMES.join(' | ')}`,
   `自描述: ${TOP_LEVEL_NAMES.join(' | ')}`,
   '',
-  '查看域内指令: learn-note DOMAIN --help',
-  '查看指令详情: learn-note DOMAIN COMMAND --help',
-  '查看命令签名: learn-note capabilities',
-  '查看数据结构: learn-note schema',
-  '查看版本:     learn-note --version',
+  '查看域内指令: study-buddy DOMAIN --help',
+  '查看指令详情: study-buddy DOMAIN COMMAND --help',
+  '查看命令签名: study-buddy capabilities',
+  '查看数据结构: study-buddy schema',
+  '查看版本:     study-buddy --version',
   '',
 ].join('\n');
 
@@ -60,7 +61,7 @@ function err(text: string): void {
  * 由调用方决定是继续还是终止。
  */
 function fail(code: ExitCode, message: string, hint?: string): ExitCode {
-  err(`learn-note: ${message}`);
+  err(`study-buddy: ${message}`);
   if (hint) err(hint);
   return code;
 }
@@ -103,7 +104,7 @@ function withWorkspace(args: readonly string[], workspace: string | undefined): 
 }
 
 async function main(argv: string[]): Promise<ExitCode> {
-  // `--workspace` 允许写在域前面（`learn-note --workspace X srs due y`）。
+  // `--workspace` 允许写在域前面（`study-buddy --workspace X srs due y`）。
   // 用户不该因为参数顺序不同就撞上「未知 flag」。做法是把前缀里的 --workspace
   // 挪到末尾——所有指令都接受这个参数，位置对它们无意义。
   const normalized = normalizeGlobalFlags(argv);
@@ -121,7 +122,7 @@ async function main(argv: string[]): Promise<ExitCode> {
   }
 
   if (first.startsWith('-')) {
-    return fail(EXIT.USAGE, `unknown flag: ${first}`, '用法见: learn-note --help');
+    return fail(EXIT.USAGE, `unknown flag: ${first}`, '用法见: study-buddy --help');
   }
 
   // 顶层自描述命令先于域解析：它们与「域 指令」同一层，但不受域表约束。
@@ -176,19 +177,19 @@ main(process.argv.slice(2))
   })
   .catch((error: unknown) => {
     if (error instanceof CliError) {
-      err(`learn-note: ${error.message}`);
+      err(`study-buddy: ${error.message}`);
       process.exitCode = error.code;
       return;
     }
     // citty 抛出的 CLIError 不属于本项目的 CliError，但语义上都是输入问题。
     // 按 name 判断，因为该类型没有从 citty 导出。
     if (error instanceof Error && error.name === 'CLIError') {
-      err(`learn-note: ${error.message}`);
+      err(`study-buddy: ${error.message}`);
       process.exitCode = EXIT.USAGE;
       return;
     }
     // 其余都是非预期异常：不冒泡成未捕获拒绝，也不假装成功。
     // 归到环境错误，因为这类错误基本意味着运行时或依赖出了问题。
-    err(`learn-note: ${error instanceof Error ? error.message : String(error)}`);
+    err(`study-buddy: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = EXIT.ENV;
   });

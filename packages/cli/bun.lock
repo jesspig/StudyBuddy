@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "learn-note",
+      "name": "study-buddy",
       "dependencies": {
         "citty": "^0.2.2",
         "yaml": "^2.9.1",

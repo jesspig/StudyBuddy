@@ -47,7 +47,7 @@ export const HELP: Record<string, string> = {
 
 注意：
   - 目标已存在时跳过，不覆盖。
-  - 迁移后请运行：learn-note kb reindex`,
+  - 迁移后请运行：study-buddy kb reindex`,
 };
 
 const create = defineCliCommand({

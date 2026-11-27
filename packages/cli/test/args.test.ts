@@ -15,7 +15,7 @@ const CLI = path.join(import.meta.dir, '../src/main.ts');
 const workspaces: string[] = [];
 
 function tempWorkspace(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'learn-note-args-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'study-buddy-args-'));
   workspaces.push(dir);
   return dir;
 }

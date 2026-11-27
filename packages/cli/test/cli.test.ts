@@ -21,7 +21,7 @@ interface Result {
 const workspaces: string[] = [];
 
 function tempWorkspace(prefix: string): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `learn-note-${prefix}-`));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `study-buddy-${prefix}-`));
   workspaces.push(dir);
   return dir;
 }
