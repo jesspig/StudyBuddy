@@ -2,7 +2,6 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 /**
  * 评分 v2：四维 rubric、sessionId、作答区间（T-05）。
@@ -12,11 +11,11 @@ import { fileURLToPath } from 'node:url';
  * 所以 durMs 改由 --started-at / --answered-at 计算，并把 --dur 从参数表里删掉。
  */
 
-const CLI = fileURLToPath(new URL('../src/main.ts', import.meta.url));
+const CLI = path.join(import.meta.dir, '../src/main.ts');
 const workspaces: string[] = [];
 
 function tempWorkspace(prefix: string): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `learn-note-rate-${prefix}-`));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `study-buddy-rate-${prefix}-`));
   workspaces.push(dir);
   return dir;
 }
@@ -51,7 +50,7 @@ function seed(ws: string): void {
 }
 
 function readReviews(ws: string): Array<Record<string, unknown>> {
-  const file = path.join(ws, '.memory', 'topics', 't', 'reviews.jsonl');
+  const file = path.join(ws, 'state', 'topics', 't', 'reviews.jsonl');
   return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
 }
 

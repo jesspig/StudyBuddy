@@ -4,8 +4,8 @@
 
 ## 四条可靠性规则（最高优先）
 
-1. **时间由工具给**。任何「今天」「几天前」「下次什么时候」都必须来自 `learn-note srs now`、
-   `learn-note srs due`、`learn-note srs rate` 的输出。禁止凭记忆推断日期、间隔与时长。
+1. **时间由工具给**。任何「今天」「几天前」「下次什么时候」都必须来自 `study-buddy srs now`、
+   `study-buddy srs due`、`study-buddy srs rate` 的输出。禁止凭记忆推断日期、间隔与时长。
 2. **状态只经工具改**。`state.json`、`index.md`、`profile.md`、frontmatter 一律由命令写入。
    模型只写笔记正文与对话内容。手改派生文件会在下次重建时被抹掉，且期间所有查询都是错的。
 3. **信心不进评分**。评分由客观信号派生（对错、提示层级、尝试次数、作答区间）。
@@ -40,26 +40,43 @@
 │   ├── index.md         派生：kb reindex 重建
 │   ├── log.md
 │   └── <主题>/<标题>.md
-└── .memory/             机器状态（模型不手改）
+└── state/               机器状态（模型不手改）
     ├── profile.md       L1 常驻画像（≤30 行）
     ├── profile/<域>.md  L2 分片（≤100 行）
     ├── observations.jsonl  L3 事实层（append-only）
     ├── sources.jsonl    来源库
     └── topics/<主题>/
-        ├── state.json   派生：可由 reviews 重建
+        ├── state.json   混合：结构不可重建，动态字段可重建
         ├── reviews.jsonl 事实：append-only
         ├── sessions.log.jsonl
         └── outline.md   派生
 ```
 
+`state/` 归本系统独有，不与 agent 宿主的记忆目录共用；目录名由 `study-buddy init` 生成，
+改名须同时更新工具的 `MEMORY_DIR` 常量、本模板与 `.gitignore`。
 判断能不能手改，只看一条：**它能不能由日志重建**。能重建的都不许手改。
+注意 `state.json` 是混合体：卡片题目、答案与模块结构不可重建，必须随事实层一起保存；
+`srs rebuild` 只重算稳定性、到期、复习次数等动态字段，且要求该文件已存在。
+
+## 教学的两条因变量（硬约束）
+
+1. **程序正义层**：认知成效。信号为对错、提示层级、尝试次数、作答区间；用于评分、调度、掌握度。
+   主观量不得进入（见「信心不进评分」）。
+2. **用户体验层**：接受度、投入、继续意愿。只用于教法选择，**不进评分、不进掌握度、不得宣称提升学习效率**。
+3. 两条分别记录、分别验收，**永不互相替代**：不得用「他喜欢」解释「他学会了」，也不得反过来。
+4. 「按学习风格匹配可提升学习效率」已被否证（Pashler et al. 2008），但该否证的因变量是学习成效，
+   **不构成**否定体验层目标的依据；论文承认偏好存在。禁止再用这条推理反驳体验层设计。
+5. 禁止把偏好写成学习风格、左右脑、人格、智力等缺乏证据支持的分类；只记可观测的接受度行为，
+   带证据与日期、可被新证据推翻。
+6. 教师的教学经验不进 `state/`（`state/` 只存学生的客观学习轨迹），两者只用引用键关联。
+   详见 `skills/study-buddy-evolve/`。
 
 ## 知识库格式
 
 1. 工具中立：任何 Markdown 编辑器都要能正确使用，不依赖单一软件。
 2. 笔记间链接一律用标准 Markdown `[文字](相对路径.md)`；禁止把 `[[双链]]` 作为唯一形式。
 3. 文件名用中文且与 frontmatter 的 `title` 一致。
-4. 元数据由 `learn-note kb fix` 规范化，正文由模型写。
+4. 元数据由 `study-buddy kb fix` 规范化，正文由模型写。
 
 ## 研究纪律
 
@@ -70,12 +87,10 @@
 
 ## 技能清单
 
-会话开场与教学编排用 `learn-note`；工具调用与排障用 `learn-note-cli`；
-出题与检测用 `learn-note-quiz`；调度与轨迹用 `learn-note-srs`；
-笔记沉淀用 `learn-note-notes`；画像维护用 `learn-note-profile`；
-证据判定用 `learn-note-science`；研究与查证用 `learn-note-research`。
+会话编排与工具排障用 `study-buddy`；调度、检测与画像用 `study-buddy-srs`；
+笔记沉淀、研究与证据判定用 `study-buddy-notes`；教师自我进化用 `study-buddy-evolve`。
 
 ## 命令
 
-完整签名以 `learn-note capabilities` 为准，数据结构以 `learn-note schema` 为准。
-环境异常先跑 `learn-note doctor`。
+完整签名以 `study-buddy capabilities` 为准，数据结构以 `study-buddy schema` 为准。
+环境异常先跑 `study-buddy doctor`。

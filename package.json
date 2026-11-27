@@ -1,0 +1,14 @@
+{
+  "name": "study-buddy-workspace",
+  "private": true,
+  "description": "仓库根入口：转发到 packages/cli。依赖与代码都在 packages/cli 下。",
+  "scripts": {
+    "setup": "cd packages/cli && bun install",
+    "dev": "cd packages/cli && bun run dev",
+    "test": "cd packages/cli && bun test",
+    "typecheck": "cd packages/cli && bunx tsc --noEmit",
+    "build": "cd packages/cli && bun run build",
+    "build:one": "cd packages/cli && bun run build:one",
+    "smoke": "cd packages/cli && bun test test/smoke.test.ts"
+  }
+}

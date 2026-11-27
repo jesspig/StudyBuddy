@@ -32,6 +32,7 @@ export const COMMAND_SURFACE: Readonly<Record<string, readonly string[]>> = Obje
   memory: ['observe', 'promote', 'distill', 'context', 'rebuild'],
   source: ['add', 'list'],
   lint: ['skills'],
+  evolve: ['log', 'context', 'rebuild'],
 });
 
 export const DOMAIN_ORDER: readonly string[] = Object.keys(COMMAND_SURFACE);

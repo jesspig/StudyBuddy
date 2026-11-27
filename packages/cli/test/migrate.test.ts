@@ -2,7 +2,6 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 /**
  * 数据模型 v1 → v2 迁移（AC-06）。
@@ -12,11 +11,11 @@ import { fileURLToPath } from 'node:url';
  * 后者才是「无损」的定义。
  */
 
-const CLI = fileURLToPath(new URL('../src/main.ts', import.meta.url));
+const CLI = path.join(import.meta.dir, '../src/main.ts');
 const workspaces: string[] = [];
 
 function tempWorkspace(prefix: string): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `learn-note-mig-${prefix}-`));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `study-buddy-mig-${prefix}-`));
   workspaces.push(dir);
   return dir;
 }
@@ -45,7 +44,7 @@ function ok<T = Record<string, unknown>>(ws: string, args: string[]): T {
 
 /** 造一个货真价实的 v1 工作区：双向数组齐全，笔记带 knows/topic/learning 快照。 */
 function seedV1(ws: string): void {
-  const topicDir = path.join(ws, '.memory', 'topics', 'http-status');
+  const topicDir = path.join(ws, 'state', 'topics', 'http-status');
   fs.mkdirSync(topicDir, { recursive: true });
 
   const state = {
@@ -114,7 +113,7 @@ describe('migrate', () => {
     const ws = tempWorkspace('dry');
     seedV1(ws);
 
-    const statePath = path.join(ws, '.memory', 'topics', 'http-status', 'state.json');
+    const statePath = path.join(ws, 'state', 'topics', 'http-status', 'state.json');
     const before = fs.readFileSync(statePath, 'utf8');
 
     const result = ok<{ dryRun: boolean; topics: Array<{ action: string }>; backupDir: null }>(ws, [
@@ -137,12 +136,12 @@ describe('migrate', () => {
     ]);
 
     expect(result.backupDir.startsWith('.backup-')).toBe(true);
-    expect(fs.existsSync(path.join(ws, result.backupDir, '.memory', 'topics', 'http-status', 'state.json'))).toBe(true);
+    expect(fs.existsSync(path.join(ws, result.backupDir, 'state', 'topics', 'http-status', 'state.json'))).toBe(true);
     expect(result.convertedTopics).toEqual(['http-status']);
     expect(result.convertedNotes.length).toBe(1);
 
     const state = JSON.parse(
-      fs.readFileSync(path.join(ws, '.memory', 'topics', 'http-status', 'state.json'), 'utf8'),
+      fs.readFileSync(path.join(ws, 'state', 'topics', 'http-status', 'state.json'), 'utf8'),
     ) as Record<string, unknown>;
     expect(state['schemaVersion']).toBe(2);
     expect(state['version']).toBeUndefined();
@@ -176,7 +175,7 @@ describe('migrate', () => {
     seedV1(ws);
     ok(ws, ['migrate', '--from', '1', '--to', '2']);
 
-    const statePath = path.join(ws, '.memory', 'topics', 'http-status', 'state.json');
+    const statePath = path.join(ws, 'state', 'topics', 'http-status', 'state.json');
     ok(ws, ['srs', 'rebuild', 'http-status']);
     const first = JSON.parse(fs.readFileSync(statePath, 'utf8')) as Record<string, unknown>;
     ok(ws, ['srs', 'rebuild', 'http-status']);

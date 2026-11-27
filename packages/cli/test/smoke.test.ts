@@ -1,5 +1,5 @@
+import path from 'node:path';
 import { describe, expect, test } from 'bun:test';
-import { fileURLToPath } from 'node:url';
 import pkg from '../package.json';
 
 /**
@@ -7,7 +7,7 @@ import pkg from '../package.json';
  * 业务行为在 T-02/T-03 迁入后再各自补测试，这里不预先假设。
  */
 
-const CLI = fileURLToPath(new URL('../src/main.ts', import.meta.url));
+const CLI = path.join(import.meta.dir, '../src/main.ts');
 
 interface Result {
   code: number | null;
@@ -38,7 +38,7 @@ describe('入口', () => {
     expect(result.stderr).toBe('');
   });
 
-  test('--help 列出八个域且退出码为 0', () => {
+  test('--help 列出九个域且退出码为 0', () => {
     const result = run(['--help']);
 
     expect(result.code).toBe(0);

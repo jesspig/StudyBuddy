@@ -23,10 +23,10 @@ interface Target {
 }
 
 const TARGETS: Target[] = [
-  { bun: 'bun-windows-x64', out: 'learn-note-windows-x64.exe', runnableHere: process.platform === 'win32' },
-  { bun: 'bun-darwin-arm64', out: 'learn-note-darwin-arm64', runnableHere: process.platform === 'darwin' && process.arch === 'arm64' },
-  { bun: 'bun-darwin-x64', out: 'learn-note-darwin-x64', runnableHere: process.platform === 'darwin' && process.arch === 'x64' },
-  { bun: 'bun-linux-x64', out: 'learn-note-linux-x64', runnableHere: process.platform === 'linux' && process.arch === 'x64' },
+  { bun: 'bun-windows-x64', out: 'study-buddy-windows-x64.exe', runnableHere: process.platform === 'win32' },
+  { bun: 'bun-darwin-arm64', out: 'study-buddy-darwin-arm64', runnableHere: process.platform === 'darwin' && process.arch === 'arm64' },
+  { bun: 'bun-darwin-x64', out: 'study-buddy-darwin-x64', runnableHere: process.platform === 'darwin' && process.arch === 'x64' },
+  { bun: 'bun-linux-x64', out: 'study-buddy-linux-x64', runnableHere: process.platform === 'linux' && process.arch === 'x64' },
 ];
 
 const here = import.meta.dir;

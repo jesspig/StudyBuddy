@@ -14,7 +14,7 @@ export const USAGE: Record<string, string> = {
 export const HELP: Record<string, string> = {
   skills: `skills — 命令漂移校验。
 
-扫描 skills/**/SKILL.md 中出现的 \`learn-note <域> <指令>\` 引用，逐一核对：
+扫描 skills/**/SKILL.md 中出现的 \`study-buddy <域> <指令>\` 引用，逐一核对：
   1. 该域是否存在
   2. 该指令是否在冻结的命令面中（lib/surface.ts）
 
@@ -28,12 +28,12 @@ missing 的 reason 区分：unknown-domain / unknown-command。`,
 };
 
 /**
- * `learn-note <域> <指令>`；指令可省略（只引用域）。
+ * `study-buddy <域> <指令>`；指令可省略（只引用域）。
  *
  * 用 `[ \t]+` 而不是 `\s+`：后者会跨行匹配，把 frontmatter 里的
- * `name: learn-note` 与下一行的 `description:` 连成一条假引用。
+ * `name: study-buddy` 与下一行的 `description:` 连成一条假引用。
  */
-const COMMAND_REF = /learn-note[ \t]+([a-z][a-z-]*)(?:[ \t]+([a-z][a-z-]*))?/g;
+const COMMAND_REF = /study-buddy[ \t]+([a-z][a-z-]*)(?:[ \t]+([a-z][a-z-]*))?/g;
 
 /** 旧式脚本路径引用，属于未迁移的残留。 */
 const LEGACY_PATH = /(?:\.agents\/scripts\/main\.mjs|scripts\/main\.mjs)/g;
@@ -68,7 +68,7 @@ export const skillsCommand = defineCliCommand({
       const text = readText(file);
 
       if (LEGACY_PATH.test(text)) {
-        badPaths.push({ file: rel, pattern: 'scripts/main.mjs', expected: 'learn-note <域> <指令>' });
+        badPaths.push({ file: rel, pattern: 'scripts/main.mjs', expected: 'study-buddy <域> <指令>' });
       }
 
       let match: RegExpExecArray | null;
@@ -79,7 +79,7 @@ export const skillsCommand = defineCliCommand({
         if (domain === '--help' || domain === '--version') continue;
 
         // 顶层命令（capabilities / schema / doctor / migrate）没有子指令，
-        // 写法是 `learn-note capabilities`，这里要单独放行，否则会误报未知域。
+        // 写法是 `study-buddy capabilities`，这里要单独放行，否则会误报未知域。
         const isTopLevel = TOP_LEVEL_COMMANDS.includes(domain);
         const known = isTopLevel || Object.prototype.hasOwnProperty.call(COMMAND_SURFACE, domain);
         const commands = isTopLevel ? [] : (COMMAND_SURFACE[domain] as readonly string[]);

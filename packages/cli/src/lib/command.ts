@@ -22,7 +22,7 @@ export interface CommandSpec<T extends ArgsDef> {
 
 /** 所有指令共有的两个参数。 */
 export const COMMON_ARGS = {
-  workspace: { type: 'string', description: '工作区目录；缺省用 LEARN_WORKSPACE 或当前目录' },
+  workspace: { type: 'string', description: '工作区目录；缺省用 STUDY_BUDDY_WORKSPACE（兼容 LEARN_WORKSPACE）或当前目录' },
   json: { type: 'boolean', description: '输出完整 JSON 而非摘要' },
 } as const satisfies ArgsDef;
 

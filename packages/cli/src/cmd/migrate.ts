@@ -11,7 +11,7 @@ import { MEMORY_DIR, NOTES_DIR, stateFile, topicDir } from '../lib/paths.ts';
 /**
  * 数据模型 v1 → v2 迁移（T-05）。
  *
- * 与 `init migrate` 的区别：那个搬的是**目录结构**（topics/ → .memory/topics/），
+ * 与 `init migrate` 的区别：那个搬的是**目录结构**（topics/ → state/topics/），
  * 这个改的是**数据结构**（去冗余、去快照、升 schemaVersion）。两者互不替代。
  *
  * 三条硬规则：
@@ -29,7 +29,7 @@ export const HELP: Record<string, string> = {
   migrate: `migrate — 数据模型 v1 → v2 迁移。
 
 用法：
-  learn-note migrate [--from 1] [--to 2] [--dry-run]
+  study-buddy migrate [--from 1] [--to 2] [--dry-run]
 
 改什么：
   1. state.json：加 schemaVersion=2；删 modules[].concepts[] 与 concepts[].cards[]
@@ -39,7 +39,7 @@ export const HELP: Record<string, string> = {
   3. reviews / sessions / observations：结构兼容，不改动
 
 保护：
-  - 默认先写 .backup-YYYYMMDD-HHMMSS/（含 notes/ 与 .memory/ 全量副本）
+  - 默认先写 .backup-YYYYMMDD-HHMMSS/（含 notes/ 与 state/ 全量副本）
   - --dry-run 只输出计划，不写任何文件（连备份也不写）
   - 目标已存在或版本已是 2 的主题跳过，不重复处理
 

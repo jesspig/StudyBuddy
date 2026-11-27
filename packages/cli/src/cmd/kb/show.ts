@@ -30,7 +30,7 @@ export const HELP: Record<string, string> = {
   show: `show — 实时渲染一篇笔记对应概念的学习状态。
 
 用法：
-  learn-note kb show notes/<主题>/<标题>.md
+  study-buddy kb show notes/<主题>/<标题>.md
 
 输出：
   mastery    掌握度 0-100（BKT，多条客观记录才有值）
