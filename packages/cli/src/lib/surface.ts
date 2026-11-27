@@ -37,6 +37,11 @@ export const COMMAND_SURFACE: Readonly<Record<string, readonly string[]>> = Obje
 
 export const DOMAIN_ORDER: readonly string[] = Object.keys(COMMAND_SURFACE);
 
+/** 顶层自描述命令的一行用法；与域命令分开，避免把 doctor 混进 COMMAND_SURFACE。 */
+export const TOP_LEVEL_USAGE: Readonly<Record<string, string>> = Object.freeze({
+  doctor: '版本、数据布局、可写性、环境自检 [--write-manifest 写入完整性清单]',
+});
+
 /** 顶层自描述命令：不属于任何域，直接挂在根上。 */
 export const TOP_LEVEL_COMMANDS: readonly string[] = ['capabilities', 'schema', 'doctor', 'migrate'];
 

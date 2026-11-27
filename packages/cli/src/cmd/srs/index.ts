@@ -15,6 +15,7 @@ import { MEMORY_DIR, TOPICS_DIR, topicDir } from '../../lib/paths.ts';
 import { cardsOfConcept } from '../../lib/graph.ts';
 import { DEFAULT_DESIRED_RETENTION, retrievability } from '../../lib/fsrs.ts';
 import { withTopicLock } from '../../lib/lock.ts';
+import { readLedger } from '../../lib/ledger.ts';
 import {
   appendSession,
   computeMastery,
@@ -123,7 +124,8 @@ completion 为模块内达到 good 及以上概念所占比例。`,
 因此「重放一次」与「重新评一次」必然得到同一结果。`,
   audit: `audit — 主题健康度审计。
 
-检查：从未复习的卡片、没有卡片的概念、逾期卡片、残留的 .tmp- 临时文件。
+检查：从未复习的卡片、没有卡片的概念、逾期卡片、残留的 .tmp- 临时文件，
+以及账本恒等式（card.reps 与对应 reviews 条数、重复 (card, ts)、JSONL 坏行）。
 只读，不修改任何文件。`,
 };
 
@@ -448,6 +450,7 @@ const auditCommand = defineCliCommand({
       .sort((a, b) => b.overdueDays - a.overdueDays);
 
     const strayTempFiles = listStrayTemp(topicDir(workspace, slug));
+    const ledger = readLedger(workspace, slug, state);
 
     return {
       topic: slug,
@@ -457,6 +460,7 @@ const auditCommand = defineCliCommand({
       conceptsWithoutCards,
       overdue,
       strayTempFiles,
+      ledger,
       summary: {
         cards: cards.length,
         neverReviewed: neverReviewed.length,
