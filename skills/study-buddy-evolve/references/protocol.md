@@ -43,7 +43,7 @@
 
 逐条过 `references/evidence-gate.md`：
 
-1. 证据闸门：是否引用了 `skills/study-buddy-notes/references/evidence-registry.md` 已否证清单里的做法？
+1. 证据闸门：是否引用了 `references/evidence-gate.md` 列出的已否证做法？
 2. 因变量闸门：这条经验是否偷偷把体验信号当成了成效证据，或反过来？
 3. 可证伪闸门：有没有写清「什么证据会推翻它」？没写的退回。
 4. 宪法闸门：是否与 3 个通用技能的硬规则冲突？冲突时**不产生例外**，只记录冲突并交人裁决——体验层是给规则加条件分支，不是绕过规则。

@@ -92,7 +92,7 @@
 4. 结论与作者自陈的局限。
 5. 与你研究问题的关系：支持、反对还是无关。
 6. 可引用的原句位置（页码 / 段落），便于回溯核验。
-7. 来源可信度等级（查 `../evidence/references/source-quality.md`）。
+7. 来源可信度等级（查 `references/source-quality.md`）。
 
 ## 证据链与引用规范
 
@@ -100,8 +100,8 @@
    `原始研究（作者 年份）→ 被综述 X（作者 年份）转述为「…」→ 本结论采用 / 修正为「…」`。
 2. 禁止引用漂移：只在读到原文时才把断言归给原文；只读到转述时，把出处归给转述者并标明是转述。
 3. 对每条关键断言，回溯到手来源再引用；回溯不到就标【未核实】或降级。
-4. 引用具体格式（作者 + 年份、可追溯标识、访问日期）委托给 `../evidence/references/verification.md`。
-5. 来源可信度分级 A–F 委托给 `../evidence/references/source-quality.md`，禁止在本文件另立标准。
+4. 引用具体格式（作者 + 年份、可追溯标识、访问日期）委托给 `references/verification.md`。
+5. 来源可信度分级 A–F 委托给 `references/source-quality.md`，禁止在本文件另立标准。
 6. 区分「一手来源」与「二手转述」：二手转述必须显式标注转述链，禁止伪装成一手。
 7. 禁止凭记忆填写作者、标题、年份；给出引用前必须实际检索或抓取核验。
 8. 举例说明引用漂移：原文说「在小样本中观察到相关」，综述转述为「有证据表明因果」；照抄综述即发生漂移，必须回到原文并改回「相关」。
@@ -110,7 +110,7 @@
 ## 矛盾与不确定性处理
 
 1. 遇到冲突结论，先并列写出双方主张、各自的研究设计与样本，禁止用一条覆盖另一条。
-2. 为每一侧标注证据等级（读 `../evidence/references/source-quality.md` 与 `references/`）。
+2. 为每一侧标注证据等级（读 `references/source-quality.md` 与 `references/`）。
 3. 区分三种状态，禁止混为一谈：
    - **未决（unresolved）**：证据不足或相互矛盾，尚无定论。
    - **已否证（refuted）**：有证据明确推翻。
@@ -142,9 +142,9 @@
 
 ## 委托
 
-1. 引用核验、引用格式、来源分级的细则，一律读 `../evidence/references/verification.md` 与 `../evidence/references/source-quality.md`。
+1. 引用核验、引用格式、来源分级的细则，一律读 `references/verification.md` 与 `references/source-quality.md`。
 2. 判断科学结论的强度、争议与伪科学，读 `references/` 下的证据强度文档。
-3. 笔记的原子化与双链写法，复用 `../note/SKILL.md`。
+3. 笔记的原子化与标准链接写法，复用 `references/note-rules.md` 与 `references/kf.md`。
 4. 禁止在本文件重复定义来源分级与引用核验规则。
 
 ## 完成标准

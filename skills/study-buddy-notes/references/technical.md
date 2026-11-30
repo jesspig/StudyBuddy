@@ -152,9 +152,9 @@
 
 ## 委托
 
-1. 引用核验、核实状态标注、来源落盘与 A–F 分级，一律读 `../evidence/SKILL.md`、`../evidence/references/verification.md` 与 `../evidence/references/source-quality.md`。
+1. 引用核验、核实状态标注、来源落盘与 A–F 分级，一律读 `references/verification.md`、`references/fact-discipline.md` 与 `references/source-quality.md`。
 2. 研判技术主张背后的科学证据强度时，读 `references/` 下的证据强度文档。
-3. 笔记的原子化与双链写法，复用 `../note/SKILL.md`。
+3. 笔记的原子化与标准链接写法，复用 `references/note-rules.md` 与 `references/kf.md`。
 4. 禁止在本文件重复定义来源分级与引用核验规则。
 
 ## 完成标准
