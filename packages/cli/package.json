@@ -1,0 +1,34 @@
+{
+  "name": "study-buddy",
+  "version": "0.1.0",
+  "description": "Study Buddy — 学习者知识库命令行：笔记元数据、复习调度、评分与画像",
+  "type": "module",
+  "bin": {
+    "study-buddy": "./src/main.ts",
+    "learn-note": "./src/main.ts"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "bun": ">=1.2.0"
+  },
+  "scripts": {
+    "dev": "bun run src/main.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "build": "bun run build.ts",
+    "build:one": "bun run build.ts windows-x64",
+    "smoke": "bun test test/smoke.test.ts"
+  },
+  "dependencies": {
+    "citty": "^0.2.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "typescript": "^7.0.2"
+  }
+}
