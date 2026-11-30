@@ -14,7 +14,7 @@
 
 ### 1. 证据闸门
 
-候选经验不得引用 `skills/study-buddy-notes/references/evidence-registry.md` 已否证清单中的做法，尤其：
+候选经验不得引用本节列出的已否证做法，尤其：
 
 - 学习风格匹配教学、左右脑、学习金字塔、莫扎特效应
 - 把「教 AI / 讲给 AI 听能提升自己」当作学生收益
